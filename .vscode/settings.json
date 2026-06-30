@@ -1,0 +1,4 @@
+{
+  "cSpell.enabled": true,
+  "cSpell.import": ["${workspaceFolder}/cspell.json"]
+}

@@ -1,0 +1,102 @@
+/* Swagger UI theme overrides — Urban Slate integration */
+
+.developer-swagger .swagger-ui {
+  font-family: var(--font-sans);
+}
+
+.developer-swagger .swagger-ui .topbar {
+  display: none;
+}
+
+.developer-swagger .swagger-ui .info {
+  margin: 1rem 0;
+}
+
+.developer-swagger .swagger-ui .info .title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.developer-swagger .swagger-ui .info p,
+.developer-swagger .swagger-ui .info li,
+.developer-swagger .swagger-ui .info table {
+  color: var(--muted-foreground);
+}
+
+.developer-swagger .swagger-ui .opblock-tag {
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.developer-swagger .swagger-ui .opblock {
+  border-radius: var(--radius-lg);
+  border-color: var(--border);
+  box-shadow: none;
+  margin-bottom: 0.75rem;
+}
+
+.developer-swagger .swagger-ui .opblock .opblock-summary {
+  border-color: var(--border);
+}
+
+.developer-swagger .swagger-ui .opblock.opblock-get {
+  background: color-mix(in oklch, var(--primary) 6%, var(--card));
+  border-color: color-mix(in oklch, var(--primary) 25%, var(--border));
+}
+
+.developer-swagger .swagger-ui .opblock.opblock-get .opblock-summary-method {
+  background: var(--primary);
+}
+
+.developer-swagger .swagger-ui .opblock.opblock-post {
+  background: color-mix(in oklch, var(--success) 6%, var(--card));
+  border-color: color-mix(in oklch, var(--success) 25%, var(--border));
+}
+
+.developer-swagger .swagger-ui .opblock.opblock-post .opblock-summary-method {
+  background: var(--success);
+}
+
+.developer-swagger .swagger-ui .btn {
+  border-radius: var(--radius-md);
+}
+
+.developer-swagger .swagger-ui section.models {
+  border-color: var(--border);
+}
+
+.developer-swagger .swagger-ui section.models h4 {
+  color: var(--foreground);
+}
+
+.developer-swagger .swagger-ui .model-box {
+  background: var(--muted);
+}
+
+.developer-swagger .swagger-ui table thead tr th,
+.developer-swagger .swagger-ui table thead tr td,
+.developer-swagger .swagger-ui .parameter__name,
+.developer-swagger .swagger-ui .response-col_status {
+  color: var(--foreground);
+}
+
+.developer-swagger .swagger-ui .response-col_description__inner div.markdown p {
+  color: var(--muted-foreground);
+}
+
+.developer-swagger .swagger-ui input[type="text"],
+.developer-swagger .swagger-ui textarea {
+  background: var(--background);
+  border-color: var(--border);
+  color: var(--foreground);
+  border-radius: var(--radius-md);
+}
+
+.developer-swagger .swagger-ui .scheme-container {
+  background: var(--muted);
+  box-shadow: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+}

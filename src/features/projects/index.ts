@@ -1,0 +1,16 @@
+export { CreateProjectDialog } from "@/features/projects/components/create-project-dialog";
+export { LabelChip } from "@/features/projects/components/label-chip";
+export { PriorityBadge, StatusBadge } from "@/features/projects/components/priority-badge";
+export { ProgressIndicator } from "@/features/projects/components/progress-indicator";
+export { ProjectBoard } from "@/features/projects/components/project-board";
+export { ProjectCard } from "@/features/projects/components/project-card";
+export { ProjectColumn } from "@/features/projects/components/project-column";
+export { ProjectDetailView } from "@/features/projects/components/project-detail-view";
+export { ProjectFilters } from "@/features/projects/components/project-filters";
+export { ProjectHeader } from "@/features/projects/components/project-header";
+export { ProjectSidebar } from "@/features/projects/components/project-sidebar";
+export { ProjectToolbar } from "@/features/projects/components/project-toolbar";
+export { ProjectsDashboard } from "@/features/projects/components/projects-dashboard";
+export { TaskBoard } from "@/features/projects/components/task-board";
+export { TaskCard } from "@/features/projects/components/task-card";
+export { TaskColumn } from "@/features/projects/components/task-column";
