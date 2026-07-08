@@ -34,16 +34,18 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login, isAuthenticated } = useAuth();
+  const { login, isAuthenticated, profileError, clearProfileError, user } = useAuth();
   const [error, setError] = useState<string | null>(null);
 
   const returnUrl = searchParams.get("returnUrl");
 
   useEffect(() => {
-    if (isAuthenticated) {
-      router.replace(resolvePostLoginPath(returnUrl));
+    if (isAuthenticated && user) {
+      router.replace(
+        resolvePostLoginPath(returnUrl, { mustChangePassword: user.mustChangePassword }),
+      );
     }
-  }, [isAuthenticated, returnUrl, router]);
+  }, [isAuthenticated, returnUrl, router, user]);
 
   const {
     register,
@@ -59,10 +61,15 @@ function LoginFormContent() {
 
   const onSubmit = async (values: LoginFormValues) => {
     setError(null);
+    clearProfileError();
 
     try {
-      await login(values);
-      router.push(resolvePostLoginPath(returnUrl));
+      const signedInUser = await login(values);
+      router.push(
+        resolvePostLoginPath(returnUrl, {
+          mustChangePassword: signedInUser.mustChangePassword,
+        }),
+      );
     } catch (submitError) {
       setError(getApiErrorMessage(submitError, "Unable to sign in. Please try again."));
     }
@@ -104,6 +111,10 @@ function LoginFormContent() {
               <p className="text-sm text-destructive">{errors.password.message}</p>
             ) : null}
           </div>
+
+          {profileError ? (
+            <p className="text-sm text-amber-600 dark:text-amber-400">{profileError}</p>
+          ) : null}
 
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
 

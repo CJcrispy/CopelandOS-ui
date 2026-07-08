@@ -10,9 +10,11 @@ export interface AuthContextValue {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (credentials: LoginCredentials) => Promise<void>;
+  profileError: string | null;
+  login: (credentials: LoginCredentials) => Promise<User>;
   logout: () => Promise<void>;
   hasRole: (role: Role) => boolean;
+  clearProfileError: () => void;
 }
 
 export type { LoginRequest };

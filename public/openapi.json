@@ -47,7 +47,7 @@
       "post": {
         "tags": ["Authentication"],
         "summary": "Authenticate and obtain a JWT",
-        "description": "Exchanges username and password for a short-lived JWT access token.",
+        "description": "Exchanges username and password for a short-lived JWT access token and a refresh token.",
         "operationId": "login",
         "security": [],
         "requestBody": {
@@ -77,6 +77,50 @@
                   "login": {
                     "$ref": "#/components/examples/LoginResponseExample"
                   }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "description": "Too many login attempts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Refresh access token",
+        "description": "Rotates the refresh token and returns a new access token pair.",
+        "operationId": "refresh",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token refresh successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
                 }
               }
             }
@@ -199,6 +243,37 @@
         }
       }
     },
+    "/api/users/me": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Get current user profile",
+        "description": "Returns the profile of the currently authenticated user. The user is resolved from the JWT principal; no user ID or username is accepted from the client.",
+        "operationId": "getCurrentUser",
+        "responses": {
+          "200": {
+            "description": "Current user profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUser"
+                },
+                "examples": {
+                  "user": {
+                    "$ref": "#/components/examples/UserResponseExample"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
     "/api/users/{id}": {
       "get": {
         "tags": ["Users"],
@@ -224,6 +299,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -1642,7 +1720,7 @@
       },
       "LoginResponse": {
         "type": "object",
-        "required": ["accessToken", "tokenType", "expiresIn"],
+        "required": ["accessToken", "tokenType", "expiresIn", "refreshToken", "refreshExpiresIn"],
         "properties": {
           "accessToken": {
             "type": "string",
@@ -1655,8 +1733,28 @@
           "expiresIn": {
             "type": "integer",
             "format": "int64",
-            "description": "Token lifetime in seconds",
-            "example": 3600
+            "description": "Access token lifetime in seconds",
+            "example": 900
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Opaque refresh token for obtaining new access tokens"
+          },
+          "refreshExpiresIn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Refresh token lifetime in seconds",
+            "example": 604800
+          }
+        }
+      },
+      "RefreshTokenRequest": {
+        "type": "object",
+        "required": ["refreshToken"],
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "description": "Refresh token from login or prior refresh response"
           }
         }
       },
@@ -2789,7 +2887,7 @@
         "summary": "Login",
         "value": {
           "username": "chris",
-          "password": "changeMeImmediately"
+          "password": "ChangeMeImmediately1!"
         }
       },
       "LoginResponseExample": {
@@ -2797,7 +2895,9 @@
         "value": {
           "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example",
           "tokenType": "Bearer",
-          "expiresIn": 3600
+          "expiresIn": 900,
+          "refreshToken": "dGhpcy1pcy1hbi1leGFtcGxlLXJlZnJlc2gtdG9rZW4",
+          "refreshExpiresIn": 604800
         }
       },
       "CreateBookRequestExample": {

@@ -18,7 +18,7 @@ export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) 
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { isAuthenticated, isLoading, hasRole } = useAuth();
+  const { isAuthenticated, isLoading, hasRole, user } = useAuth();
 
   useEffect(() => {
     if (isLoading) return;
@@ -27,6 +27,11 @@ export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) 
       const query = searchParams.toString();
       const returnPath = query ? `${pathname}?${query}` : pathname;
       router.replace(buildLoginUrl(returnPath));
+      return;
+    }
+
+    if (user?.mustChangePassword && pathname !== ROUTES.settings) {
+      router.replace(ROUTES.settings);
       return;
     }
 
@@ -41,6 +46,7 @@ export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) 
     router,
     pathname,
     searchParams,
+    user?.mustChangePassword,
   ]);
 
   if (isLoading) {
@@ -53,6 +59,10 @@ export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) 
 
   if (requiredRole && !hasRole(requiredRole)) {
     return <LoadingScreen message="Checking permissions..." />;
+  }
+
+  if (user?.mustChangePassword && pathname !== ROUTES.settings) {
+    return <LoadingScreen message="Redirecting to settings..." />;
   }
 
   return <>{children}</>;

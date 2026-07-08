@@ -17,7 +17,14 @@ export function sanitizeReturnUrl(url: string | null | undefined): string | null
   return url;
 }
 
-export function resolvePostLoginPath(returnUrl: string | null | undefined): string {
+export function resolvePostLoginPath(
+  returnUrl: string | null | undefined,
+  options?: { mustChangePassword?: boolean },
+): string {
+  if (options?.mustChangePassword) {
+    return ROUTES.settings;
+  }
+
   return sanitizeReturnUrl(returnUrl) ?? ROUTES.dashboard;
 }
 

@@ -8,31 +8,50 @@ import {
   useMemo,
   useState,
 } from "react";
+import { usePathname, useRouter } from "next/navigation";
 
 import type { AuthContextValue, LoginCredentials } from "@/features/auth/types";
 import { clearLocalSession } from "@/features/auth/lib/session";
 import { authApi, usersApi } from "@/shared/api";
-import { getUserIdFromToken } from "@/shared/lib/jwt";
+import { ApiRequestError, getApiErrorMessage } from "@/shared/api/errors";
+import { buildLoginUrl, isPublicPath } from "@/shared/lib/auth-session";
 import { tokenStorage } from "@/shared/lib/token-storage";
 import type { Role, User } from "@/shared/types/user";
 import { userHasRole } from "@/shared/types/user";
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-async function resolveUserFromToken(token: string): Promise<User | null> {
-  const userId = getUserIdFromToken(token);
-  if (!userId) return null;
+type CurrentUserResult =
+  | { status: "success"; user: User }
+  | { status: "unauthorized" }
+  | { status: "error"; message: string };
 
+async function fetchCurrentUser(): Promise<CurrentUserResult> {
   try {
-    return await usersApi.getById(userId);
-  } catch {
-    return null;
+    const user = await usersApi.getMe();
+    return { status: "success", user };
+  } catch (error) {
+    if (error instanceof ApiRequestError && error.status === 401) {
+      return { status: "unauthorized" };
+    }
+
+    return {
+      status: "error",
+      message: getApiErrorMessage(error, "Your profile could not be loaded."),
+    };
   }
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [profileError, setProfileError] = useState<string | null>(null);
+
+  const clearProfileError = useCallback(() => {
+    setProfileError(null);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -45,15 +64,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const resolvedUser = await resolveUserFromToken(token);
+      const result = await fetchCurrentUser();
 
       if (cancelled) return;
 
-      if (!resolvedUser) {
-        clearLocalSession();
-        setUser(null);
+      if (result.status === "success") {
+        setUser(result.user);
+        setProfileError(null);
+        setIsLoading(false);
+        return;
+      }
+
+      clearLocalSession();
+      setUser(null);
+
+      if (result.status === "unauthorized") {
+        setProfileError(null);
+
+        if (!isPublicPath(pathname)) {
+          router.replace(buildLoginUrl(pathname));
+        }
       } else {
-        setUser(resolvedUser);
+        setProfileError(result.message);
       }
 
       setIsLoading(false);
@@ -64,28 +96,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [pathname, router]);
 
   const login = useCallback(async (credentials: LoginCredentials) => {
+    setProfileError(null);
+
     const response = await authApi.login({
       username: credentials.username,
       password: credentials.password,
     });
 
     tokenStorage.setTokens(response.accessToken);
-    const resolvedUser = await resolveUserFromToken(response.accessToken);
 
-    if (!resolvedUser) {
-      clearLocalSession();
-      throw new Error("Signed in, but the user profile could not be loaded.");
+    const result = await fetchCurrentUser();
+
+    if (result.status === "success") {
+      setUser(result.user);
+      return result.user;
     }
 
-    setUser(resolvedUser);
+    clearLocalSession();
+    setUser(null);
+
+    if (result.status === "unauthorized") {
+      throw new Error("Signed in, but your session was rejected. Please try again.");
+    }
+
+    throw new Error(result.message);
   }, []);
 
   const logout = useCallback(async () => {
     clearLocalSession();
     setUser(null);
+    setProfileError(null);
   }, []);
 
   const hasRole = useCallback((role: Role) => userHasRole(user, role), [user]);
@@ -95,11 +138,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       isLoading,
       isAuthenticated: Boolean(user),
+      profileError,
       login,
       logout,
       hasRole,
+      clearProfileError,
     }),
-    [user, isLoading, login, logout, hasRole],
+    [user, isLoading, profileError, login, logout, hasRole, clearProfileError],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -38,6 +38,13 @@ export const usersApi = {
     });
   },
 
+  getMe() {
+    return apiRequest<User>({
+      method: "GET",
+      url: "/users/me",
+    });
+  },
+
   getById(id: string) {
     return apiRequest<User>({
       method: "GET",
