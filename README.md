@@ -57,8 +57,10 @@ src/
 
 ## Environment
 
-Optional API base URL (not wired to real endpoints yet):
+Copy `.env.example` to `.env.local` and set the backend origin:
 
 ```
-NEXT_PUBLIC_API_URL=http://localhost:3001/api
+NEXT_PUBLIC_API_URL=http://localhost:8080
 ```
+
+API requests are sent to `${NEXT_PUBLIC_API_URL}/api/...`. The app fails fast if this variable is missing.

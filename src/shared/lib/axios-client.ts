@@ -1,9 +1,10 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 
 import type { ErrorResponse } from "@/shared/api/types";
+import { API_BASE_URL } from "@/shared/lib/api-config";
 import { tokenStorage } from "@/shared/lib/token-storage";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api";
+export { API_BASE_URL, API_URL } from "@/shared/lib/api-config";
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
