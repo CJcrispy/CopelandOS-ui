@@ -1,9 +1,12 @@
 # One Caddy for every environment on this host. Each site sends /api/* to
 # that environment's backend and everything else to its UI (host ports).
-# Certificates are automatic: *.ts.net names get them from the host's
-# Tailscale daemon, public domains from Let's Encrypt.
+# The server is only reachable over Tailscale, so certificates use the ACME
+# DNS challenge through the Vercel DNS API.
 
 (common) {
+	tls {
+		dns vercel {env.VERCEL_API_TOKEN}
+	}
 	encode zstd gzip
 }
 
