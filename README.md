@@ -105,3 +105,10 @@ cd ~/copelandos/prod/ui/deploy/proxy && docker compose up -d --build
 - Certificates come from Let's Encrypt via the DNS challenge: Caddy (built with the `caddy-dns/vercel` module) creates the `_acme-challenge` TXT record through the Vercel API using `VERCEL_API_TOKEN`.
 - Each environment's URL must match in three places: `TEST_HOST`/`PROD_HOST` (proxy), `NEXT_PUBLIC_API_URL` (UI) and `CORS_ALLOWED_ORIGINS` (backend).
 - Update an environment: `git pull` in its checkouts, then rerun its `docker compose ... up -d --build`.
+
+### Branches and automatic deploys
+
+- `main` is protected: changes only land through a pull request (no direct or force pushes, no exceptions).
+- Pushing to `test` deploys https://test.copelandos.app; merging a PR into `main` deploys https://copelandos.app.
+- Deploys run on a self-hosted GitHub Actions runner on the server ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)) and fail if the containers don't become healthy.
+- Usual flow: push to `test`, check the test site, then open a PR from `test` to `main` and merge it with a merge commit (keeps the branches in sync).
