@@ -64,3 +64,21 @@ NEXT_PUBLIC_API_URL=http://localhost:8080
 ```
 
 API requests are sent to `${NEXT_PUBLIC_API_URL}/api/...`. The app fails fast if this variable is missing.
+
+## Deployment (Docker)
+
+The app ships as a Docker image (Next.js `standalone` output) behind [Caddy](https://caddyserver.com/), which serves the UI and forwards `/api/*` to the backend on the same origin.
+
+On the server:
+
+```bash
+git clone <repo> copelandos-ui && cd copelandos-ui
+cp .env.example .env   # then edit: NEXT_PUBLIC_API_URL, SITE_ADDRESS, TLS_MODE, API_UPSTREAM
+docker compose up -d --build
+```
+
+- `NEXT_PUBLIC_API_URL` is baked in at build time and should equal the site origin (e.g. `https://copelandos.home`). Rebuild after changing it.
+- `SITE_ADDRESS` needs to resolve to the server (router/Pi-hole DNS entry, Tailscale MagicDNS, or a real domain).
+- With `TLS_MODE=internal`, browsers will warn until you trust Caddy's root CA: `docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt .`
+
+Update: `git pull && docker compose up -d --build`

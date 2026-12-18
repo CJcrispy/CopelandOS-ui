@@ -3,7 +3,7 @@ function requireApiUrl(): string {
 
   if (!apiUrl) {
     throw new Error(
-      "NEXT_PUBLIC_API_URL is not set. Add it to .env.local for local development or configure it in your deployment environment (e.g. Vercel).",
+      "NEXT_PUBLIC_API_URL is not set. Add it to .env.local for local development or pass it as a build arg (see Dockerfile).",
     );
   }
 
