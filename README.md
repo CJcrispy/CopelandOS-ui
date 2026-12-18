@@ -76,7 +76,7 @@ Two environments run side by side on one host, behind one shared [Caddy](https:/
 
 Both names point (Vercel DNS A records) to the server's Tailscale IP, so only devices on the tailnet can reach them.
 
-Caddy sends `/api/*` to the environment's backend and everything else to its UI ([deploy/proxy/Caddyfile](deploy/proxy/Caddyfile)).
+Caddy sends `/api/*` to the environment's backend and everything else to its UI. The proxy, deploys and monitoring are shared by all apps on the server and live in the private `homelab-infra` repo (`proxy/sites/copelandos.caddy`).
 
 Server layout (each environment is its own checkout of the UI and backend repos):
 
@@ -95,20 +95,14 @@ cd ~/copelandos/<env>/ui && cp .env.example .env    # COMPOSE_PROJECT_NAME, UI_P
 docker compose up -d --build
 ```
 
-Once per host, start the proxy (from either UI checkout), with `PROD_HOST`, `TEST_HOST` and `VERCEL_API_TOKEN` in `deploy/proxy/.env`:
-
-```bash
-cd ~/copelandos/prod/ui/deploy/proxy && docker compose up -d --build
-```
-
 - `NEXT_PUBLIC_API_URL` is baked in at build time and must equal that environment's URL. Rebuild after changing it.
 - Certificates come from Let's Encrypt via the DNS challenge: Caddy (built with the `caddy-dns/vercel` module) creates the `_acme-challenge` TXT record through the Vercel API using `VERCEL_API_TOKEN`.
-- Each environment's URL must match in three places: `TEST_HOST`/`PROD_HOST` (proxy), `NEXT_PUBLIC_API_URL` (UI) and `CORS_ALLOWED_ORIGINS` (backend).
+- Each environment's URL must match in three places: the site names in `homelab-infra` (proxy), `NEXT_PUBLIC_API_URL` (UI) and `CORS_ALLOWED_ORIGINS` (backend).
 - Update an environment: `git pull` in its checkouts, then rerun its `docker compose ... up -d --build`.
 
 ### Branches and automatic deploys
 
 - `main` is protected: changes only land through a pull request (no direct or force pushes, no exceptions).
 - Pushing to `test` deploys https://test.copelandos.app; merging a PR into `main` deploys https://copelandos.app.
-- Deploys run on a self-hosted GitHub Actions runner on the server ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)) and fail if the containers don't become healthy.
+- [.github/workflows/deploy.yml](.github/workflows/deploy.yml) asks `homelab-infra` to deploy the pushed commit; its runner on the server rebuilds the environment and fails if the containers don't become healthy. A failed deploy alerts Discord and ntfy and shows in `homelab-infra`'s Actions tab, not here.
 - Usual flow: push to `test`, check the test site, then open a PR from `test` to `main` and merge it with a merge commit (keeps the branches in sync).
