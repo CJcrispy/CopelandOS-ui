@@ -69,10 +69,10 @@ API requests are sent to `${NEXT_PUBLIC_API_URL}/api/...`. The app fails fast if
 
 Two environments run side by side on one host, behind one shared [Caddy](https://caddyserver.com/) proxy:
 
-| Env  | URL                            | UI port | API port |
-| ---- | ------------------------------ | ------- | -------- |
-| prod | `https://copelandos.home`      | 3000    | 8080     |
-| test | `https://test.copelandos.home` | 3001    | 8081     |
+| Env  | URL (Tailscale)                             | UI port | API port |
+| ---- | ------------------------------------------- | ------- | -------- |
+| prod | `https://copelandos.<tailnet>.ts.net`      | 3000    | 8080     |
+| test | `https://copelandos.<tailnet>.ts.net:8443` | 3001    | 8081     |
 
 Caddy sends `/api/*` to the environment's backend and everything else to its UI ([deploy/proxy/Caddyfile](deploy/proxy/Caddyfile)).
 
@@ -93,13 +93,13 @@ cd ~/copelandos/<env>/ui && cp .env.example .env    # COMPOSE_PROJECT_NAME, UI_P
 docker compose up -d --build
 ```
 
-Once per host, start the proxy (from either UI checkout):
+Once per host, start the proxy (from either UI checkout), with `PROD_HOST` and `TEST_HOST` in `deploy/proxy/.env`:
 
 ```bash
 cd ~/copelandos/prod/ui/deploy/proxy && docker compose up -d
 ```
 
 - `NEXT_PUBLIC_API_URL` is baked in at build time and must equal that environment's URL. Rebuild after changing it.
-- Both hostnames need to resolve to the server (router/Pi-hole DNS entry or Tailscale).
-- With `TLS_MODE=internal` (default), trust Caddy's root CA on your devices: `docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt .`
+- The server must be on your tailnet with MagicDNS and HTTPS certificates enabled (Tailscale admin → DNS). Caddy then gets trusted certificates for `*.ts.net` automatically.
+- Each environment's URL must match in three places: `TEST_HOST`/`PROD_HOST` (proxy), `NEXT_PUBLIC_API_URL` (UI) and `CORS_ALLOWED_ORIGINS` (backend).
 - Update an environment: `git pull` in its checkouts, then rerun its `docker compose ... up -d --build`.

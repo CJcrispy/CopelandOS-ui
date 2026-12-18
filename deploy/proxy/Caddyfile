@@ -1,12 +1,13 @@
 # One Caddy for every environment on this host. Each site sends /api/* to
 # that environment's backend and everything else to its UI (host ports).
+# Certificates are automatic: *.ts.net names get them from the host's
+# Tailscale daemon, public domains from Let's Encrypt.
 
 (common) {
-	tls {$TLS_MODE:internal}
 	encode zstd gzip
 }
 
-{$PROD_HOST:copelandos.home} {
+{$PROD_HOST} {
 	import common
 	handle /api/* {
 		reverse_proxy host.docker.internal:8080
@@ -16,7 +17,7 @@
 	}
 }
 
-{$TEST_HOST:test.copelandos.home} {
+{$TEST_HOST} {
 	import common
 	handle /api/* {
 		reverse_proxy host.docker.internal:8081

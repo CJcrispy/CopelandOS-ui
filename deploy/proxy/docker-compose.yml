@@ -1,7 +1,8 @@
 # Shared HTTPS reverse proxy for prod and test. Start once per host:
 #   cd deploy/proxy && docker compose up -d
-# Optional .env here: PROD_HOST, TEST_HOST, TLS_MODE (internal, or your email
-# for Let's Encrypt on a public domain).
+# Needs a .env here with the site addresses, e.g. for Tailscale:
+#   PROD_HOST=copelandos.<tailnet>.ts.net
+#   TEST_HOST=copelandos.<tailnet>.ts.net:8443
 
 name: copelandos-proxy
 
@@ -13,16 +14,18 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
+      - "8443:8443"
     environment:
-      PROD_HOST: ${PROD_HOST:-copelandos.home}
-      TEST_HOST: ${TEST_HOST:-test.copelandos.home}
-      TLS_MODE: ${TLS_MODE:-internal}
+      PROD_HOST: ${PROD_HOST:?set PROD_HOST in .env}
+      TEST_HOST: ${TEST_HOST:?set TEST_HOST in .env}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+      # Lets Caddy fetch *.ts.net certificates from the host's Tailscale.
+      - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock
 
 volumes:
   caddy_data:
