@@ -1,0 +1,29 @@
+# Shared HTTPS reverse proxy for prod and test. Start once per host:
+#   cd deploy/proxy && docker compose up -d
+# Optional .env here: PROD_HOST, TEST_HOST, TLS_MODE (internal, or your email
+# for Let's Encrypt on a public domain).
+
+name: copelandos-proxy
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      PROD_HOST: ${PROD_HOST:-copelandos.home}
+      TEST_HOST: ${TEST_HOST:-test.copelandos.home}
+      TLS_MODE: ${TLS_MODE:-internal}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

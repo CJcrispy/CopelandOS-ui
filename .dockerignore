@@ -12,5 +12,5 @@ next-env.d.ts
 npm-debug.log*
 Dockerfile
 docker-compose.yml
-Caddyfile
+deploy
 README.md

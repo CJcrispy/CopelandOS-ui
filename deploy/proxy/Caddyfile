@@ -1,0 +1,27 @@
+# One Caddy for every environment on this host. Each site sends /api/* to
+# that environment's backend and everything else to its UI (host ports).
+
+(common) {
+	tls {$TLS_MODE:internal}
+	encode zstd gzip
+}
+
+{$PROD_HOST:copelandos.home} {
+	import common
+	handle /api/* {
+		reverse_proxy host.docker.internal:8080
+	}
+	handle {
+		reverse_proxy host.docker.internal:3000
+	}
+}
+
+{$TEST_HOST:test.copelandos.home} {
+	import common
+	handle /api/* {
+		reverse_proxy host.docker.internal:8081
+	}
+	handle {
+		reverse_proxy host.docker.internal:3001
+	}
+}

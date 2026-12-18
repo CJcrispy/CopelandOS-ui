@@ -1,8 +1,8 @@
-# CopelandOS UI behind Caddy. Caddy serves the UI and forwards /api/* to the
-# backend, so the browser only ever talks to one origin (no CORS needed).
-#
-# Configure via a .env file next to this one (see .env.example), then:
+# CopelandOS UI. One copy per environment (prod, test), each in its own
+# checkout with its own .env (see .env.example), then:
 #   docker compose up -d --build
+#
+# HTTPS and routing for all environments live in deploy/proxy/.
 
 services:
   ui:
@@ -10,41 +10,6 @@ services:
       context: .
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?set NEXT_PUBLIC_API_URL in .env}
-    image: copelandos-ui:latest
     restart: unless-stopped
-    expose:
-      - "3000"
-
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    depends_on:
-      - ui
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:-copelandos.home}
-      TLS_MODE: ${TLS_MODE:-internal}
-      API_UPSTREAM: ${API_UPSTREAM:-host.docker.internal:8080}
-    extra_hosts:
-      # Lets Caddy reach a backend running directly on the server (Linux).
-      - "host.docker.internal:host-gateway"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-
-  # If the backend runs as a container on this server, add it here and set
-  # API_UPSTREAM=api:8080 in .env, e.g.:
-  #
-  # api:
-  #   image: copelandos-api:latest
-  #   restart: unless-stopped
-  #   expose:
-  #     - "8080"
-
-volumes:
-  caddy_data:
-  caddy_config:
+      - "${UI_PORT:-3000}:3000"

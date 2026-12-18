@@ -67,18 +67,39 @@ API requests are sent to `${NEXT_PUBLIC_API_URL}/api/...`. The app fails fast if
 
 ## Deployment (Docker)
 
-The app ships as a Docker image (Next.js `standalone` output) behind [Caddy](https://caddyserver.com/), which serves the UI and forwards `/api/*` to the backend on the same origin.
+Two environments run side by side on one host, behind one shared [Caddy](https://caddyserver.com/) proxy:
 
-On the server:
+| Env  | URL                            | UI port | API port |
+| ---- | ------------------------------ | ------- | -------- |
+| prod | `https://copelandos.home`      | 3000    | 8080     |
+| test | `https://test.copelandos.home` | 3001    | 8081     |
+
+Caddy sends `/api/*` to the environment's backend and everything else to its UI ([deploy/proxy/Caddyfile](deploy/proxy/Caddyfile)).
+
+Server layout (each environment is its own checkout of the UI and backend repos):
+
+```
+~/copelandos/
+  prod/ui   prod/api
+  test/ui   test/api
+```
+
+Per environment:
 
 ```bash
-git clone <repo> copelandos-ui && cd copelandos-ui
-cp .env.example .env   # then edit: NEXT_PUBLIC_API_URL, SITE_ADDRESS, TLS_MODE, API_UPSTREAM
+cd ~/copelandos/<env>/api && cp .env.example .env   # COMPOSE_PROJECT_NAME, PORT, secrets, CORS
+docker compose -f docker-compose.prod.yml up -d --build
+cd ~/copelandos/<env>/ui && cp .env.example .env    # COMPOSE_PROJECT_NAME, UI_PORT, NEXT_PUBLIC_API_URL
 docker compose up -d --build
 ```
 
-- `NEXT_PUBLIC_API_URL` is baked in at build time and should equal the site origin (e.g. `https://copelandos.home`). Rebuild after changing it.
-- `SITE_ADDRESS` needs to resolve to the server (router/Pi-hole DNS entry, Tailscale MagicDNS, or a real domain).
-- With `TLS_MODE=internal`, browsers will warn until you trust Caddy's root CA: `docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt .`
+Once per host, start the proxy (from either UI checkout):
 
-Update: `git pull && docker compose up -d --build`
+```bash
+cd ~/copelandos/prod/ui/deploy/proxy && docker compose up -d
+```
+
+- `NEXT_PUBLIC_API_URL` is baked in at build time and must equal that environment's URL. Rebuild after changing it.
+- Both hostnames need to resolve to the server (router/Pi-hole DNS entry or Tailscale).
+- With `TLS_MODE=internal` (default), trust Caddy's root CA on your devices: `docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt .`
+- Update an environment: `git pull` in its checkouts, then rerun its `docker compose ... up -d --build`.
