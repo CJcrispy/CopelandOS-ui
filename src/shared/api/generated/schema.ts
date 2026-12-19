@@ -4,6 +4,93 @@
  */
 
 export interface paths {
+    "/api/household/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List people */
+        get: operations["listPeople"];
+        put?: never;
+        /**
+         * Create a person
+         * @description `visibility` defaults to `FAMILY`.
+         */
+        post: operations["createPerson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/household/people/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace a person
+         * @description Full replacement: omitted fields are cleared.
+         */
+        put: operations["replacePerson"];
+        post?: never;
+        /**
+         * Delete a person
+         * @description Their contacts are kept as household contacts.
+         */
+        delete: operations["deletePerson"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/household/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List contacts */
+        get: operations["listContacts"];
+        put?: never;
+        /**
+         * Create a contact
+         * @description `visibility` defaults to `FAMILY`.
+         */
+        post: operations["createContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/household/contacts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace a contact
+         * @description Full replacement: omitted fields are cleared.
+         */
+        put: operations["replaceContact"];
+        post?: never;
+        /** Delete a contact */
+        delete: operations["deleteContact"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login": {
         parameters: {
             query?: never;
@@ -15,9 +102,29 @@ export interface paths {
         put?: never;
         /**
          * Authenticate and obtain a JWT
-         * @description Exchanges username and password for a short-lived JWT access token.
+         * @description Exchanges username and password for a short-lived JWT access token and a refresh token.
          */
         post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh access token
+         * @description Rotates the refresh token and returns a new access token pair.
+         */
+        post: operations["refresh"];
         delete?: never;
         options?: never;
         head?: never;
@@ -59,6 +166,26 @@ export interface paths {
          * @description Creates a new family user. **Only OWNER** may create users.
          */
         post: operations["createUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get current user profile
+         * @description Returns the profile of the currently authenticated user. The user is resolved from the JWT principal; no user ID or username is accepted from the client.
+         */
+        get: operations["getCurrentUser"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -521,7 +648,86 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
-         * @description Controls who can view a resource. `FAMILY` is reserved for future household sharing.
+         * @description Household records can never be PUBLIC.
+         * @enum {string}
+         */
+        HouseholdVisibility: "FAMILY" | "PRIVATE";
+        /** @enum {string} */
+        ContactCategory: "DOCTOR" | "DENTIST" | "PHARMACY" | "SCHOOL" | "CHILDCARE" | "EMERGENCY" | "HOME_SERVICE" | "OTHER";
+        Person: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: date */
+            birthDate?: string | null;
+            notes?: string | null;
+            visibility: components["schemas"]["HouseholdVisibility"];
+            /** Format: uuid */
+            ownerId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PersonRequest: {
+            name: string;
+            /** Format: date */
+            birthDate?: string | null;
+            notes?: string | null;
+            visibility?: components["schemas"]["HouseholdVisibility"];
+        };
+        Contact: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Null means the whole household.
+             */
+            personId?: string | null;
+            name: string;
+            category: components["schemas"]["ContactCategory"];
+            organization?: string | null;
+            phone?: string | null;
+            email?: string | null;
+            address?: string | null;
+            notes?: string | null;
+            visibility: components["schemas"]["HouseholdVisibility"];
+            /** Format: uuid */
+            ownerId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ContactRequest: {
+            /**
+             * Format: uuid
+             * @description Null means the whole household.
+             */
+            personId?: string | null;
+            name: string;
+            category: components["schemas"]["ContactCategory"];
+            organization?: string | null;
+            phone?: string | null;
+            email?: string | null;
+            address?: string | null;
+            notes?: string | null;
+            visibility?: components["schemas"]["HouseholdVisibility"];
+        };
+        ApiResponsePerson: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Person"];
+        };
+        ApiResponsePersonList: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Person"][];
+        };
+        ApiResponseContact: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Contact"];
+        };
+        ApiResponseContactList: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Contact"][];
+        };
+        /**
+         * @description Controls who can view a resource. `FAMILY` is readable by every signed-in family member.
          * @enum {string}
          */
         Visibility: "PUBLIC" | "FAMILY" | "PRIVATE";
@@ -558,10 +764,22 @@ export interface components {
             tokenType: string;
             /**
              * Format: int64
-             * @description Token lifetime in seconds
-             * @example 3600
+             * @description Access token lifetime in seconds
+             * @example 900
              */
             expiresIn: number;
+            /** @description Opaque refresh token for obtaining new access tokens */
+            refreshToken: string;
+            /**
+             * Format: int64
+             * @description Refresh token lifetime in seconds
+             * @example 604800
+             */
+            refreshExpiresIn: number;
+        };
+        RefreshTokenRequest: {
+            /** @description Refresh token from login or prior refresh response */
+            refreshToken: string;
         };
         ChangePasswordRequest: {
             /** Format: password */
@@ -1071,6 +1289,212 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All people visible to the caller, by name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponsePersonList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    createPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponsePerson"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    replacePerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponsePerson"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deletePerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listContacts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All contacts visible to the caller, by name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseContactList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    createContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseContact"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    replaceContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseContact"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     login: {
         parameters: {
             query?: never;
@@ -1085,6 +1509,40 @@ export interface operations {
         };
         responses: {
             /** @description Authentication successful */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Too many login attempts */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Token refresh successful */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1184,6 +1642,28 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
+    getCurrentUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current user profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseUser"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getUserById: {
         parameters: {
             query?: never;
@@ -1205,6 +1685,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponseUser"];
                 };
             };
+            400: components["responses"]["ValidationError"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];

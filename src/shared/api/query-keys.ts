@@ -30,4 +30,9 @@ export const queryKeys = {
     detail: (id: string) => ["projects", "detail", id] as const,
     tasks: (projectId: string) => ["projects", projectId, "tasks"] as const,
   },
+  household: {
+    all: ["household"] as const,
+    people: ["household", "people"] as const,
+    contacts: ["household", "contacts"] as const,
+  },
 };

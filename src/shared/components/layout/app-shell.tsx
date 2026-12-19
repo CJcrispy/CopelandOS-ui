@@ -1,7 +1,6 @@
 "use client";
 
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/shared/components/layout/sidebar";
+import { AppRail } from "@/shared/components/layout/app-rail";
 import { Navbar } from "@/shared/components/layout/navbar";
 
 interface AppShellProps {
@@ -10,12 +9,14 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   return (
-    <SidebarProvider defaultOpen>
-      <AppSidebar />
-      <SidebarInset>
+    <div className="flex min-h-screen">
+      <AppRail />
+      <div className="flex min-w-0 flex-1 flex-col">
         <Navbar />
-        <main className="flex flex-1 flex-col p-4 md:p-6">{children}</main>
-      </SidebarInset>
-    </SidebarProvider>
+        <main className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col px-4 pb-28 md:px-6 md:pb-8">
+          {children}
+        </main>
+      </div>
+    </div>
   );
 }

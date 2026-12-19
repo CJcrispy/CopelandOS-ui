@@ -18,7 +18,7 @@ export function CalendarView() {
           events API is released.
         </CardDescription>
       </CardHeader>
-      <CardContent className="p-4 [&_.fc]:--fc-border-color:var(--border) [&_.fc-button-primary]:bg-primary [&_.fc-button-primary]:border-primary [&_.fc-theme-standard_td]:border-border/60 [&_.fc-theme-standard_th]:border-border/60">
+      <CardContent className="p-4">
         <FullCalendar
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, listPlugin]}
           initialView="dayGridMonth"

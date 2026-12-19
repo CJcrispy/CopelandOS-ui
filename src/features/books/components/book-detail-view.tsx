@@ -1,9 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 
+import { useAuth } from "@/features/auth/context/auth-context";
+import { BookCover } from "@/features/books/components/book-cover";
+import { BookDialog } from "@/features/books/components/book-dialog";
 import { formatEnumLabel } from "@/shared/api/enums";
 import { getApiErrorMessage } from "@/shared/api/errors";
 import { useBook } from "@/shared/api/hooks/use-books";
@@ -18,7 +21,9 @@ interface BookDetailViewProps {
 }
 
 export function BookDetailView({ bookId }: BookDetailViewProps) {
+  const { user, hasRole } = useAuth();
   const { data: book, isLoading, error } = useBook(bookId);
+  const [isEditing, setIsEditing] = useState(false);
 
   if (isLoading) {
     return (
@@ -49,20 +54,7 @@ export function BookDetailView({ bookId }: BookDetailViewProps) {
 
         <div className="grid gap-10 lg:grid-cols-[320px_1fr]">
           <div className="relative mx-auto aspect-[3/4] w-full max-w-xs overflow-hidden rounded-2xl border border-border/50 bg-muted shadow-lg lg:mx-0 lg:max-w-none">
-            {book.coverImage ? (
-              <Image
-                src={book.coverImage}
-                alt={book.title}
-                fill
-                className="object-cover"
-                sizes="(max-width: 1024px) 80vw, 320px"
-                priority
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
-                {book.title}
-              </div>
-            )}
+            <BookCover book={book} />
           </div>
 
           <div className="space-y-8">
@@ -74,6 +66,11 @@ export function BookDetailView({ bookId }: BookDetailViewProps) {
                 formatEnumLabel(book.readingStatus),
                 formatEnumLabel(book.visibility),
               ]}
+              onEdit={
+                hasRole("OWNER") || user?.id === book.ownerId
+                  ? () => setIsEditing(true)
+                  : undefined
+              }
             />
 
             <dl className="grid gap-4 sm:grid-cols-2">
@@ -81,7 +78,7 @@ export function BookDetailView({ bookId }: BookDetailViewProps) {
                 <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                   Author
                 </dt>
-                <dd className="mt-1 font-medium">{book.author ?? "—"}</dd>
+                <dd className="mt-1 font-medium">{book.author || "—"}</dd>
               </div>
               <div className="rounded-xl border border-border/50 bg-muted/20 p-4">
                 <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
@@ -93,6 +90,7 @@ export function BookDetailView({ bookId }: BookDetailViewProps) {
           </div>
         </div>
       </FadeIn>
+      {isEditing ? <BookDialog book={book} onClose={() => setIsEditing(false)} /> : null}
     </PageContainer>
   );
 }

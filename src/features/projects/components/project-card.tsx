@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { LabelChip } from "@/features/projects/components/label-chip";
 import { PriorityBadge } from "@/features/projects/components/priority-badge";
 import { ProgressIndicator } from "@/features/projects/components/progress-indicator";
+import { formatProjectDate } from "@/features/projects/lib/project-utils";
 import { formatEnumLabel } from "@/shared/api/enums";
 import type { Project, ProjectTask } from "@/shared/api/types";
 import { ROUTES } from "@/shared/constants/routes";
@@ -21,17 +22,6 @@ interface ProjectCardProps {
   tasks?: ProjectTask[];
   onToggleFavorite?: (projectId: string) => void;
   isDragging?: boolean;
-}
-
-function formatDueDate(value?: string | null) {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
 }
 
 function getTaskProgress(tasks: ProjectTask[]) {
@@ -57,7 +47,7 @@ export function ProjectCard({
   };
 
   const progress = getTaskProgress(tasks);
-  const dueDate = formatDueDate(project.dueDate);
+  const dueDate = formatProjectDate(project.dueDate);
 
   return (
     <motion.div

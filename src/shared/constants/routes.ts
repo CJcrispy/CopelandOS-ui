@@ -12,6 +12,7 @@ export const ROUTES = {
     recipe: (id: string) => `/collections/recipes/${id}`,
   },
   calendar: "/calendar",
+  household: "/household",
   projects: {
     root: "/projects",
     detail: (id: string) => `/projects/${id}`,
@@ -42,6 +43,7 @@ export const PUBLIC_ROUTES = [
 export const AUTHENTICATED_ROUTES = [
   ROUTES.dashboard,
   ROUTES.calendar,
+  ROUTES.household,
   ROUTES.projects.root,
   ROUTES.profile,
   ROUTES.settings,
