@@ -24,6 +24,7 @@ export const queryKeys = {
     list: (params: ListRecipesParams) => ["recipes", "list", params] as const,
     detail: (id: string) => ["recipes", "detail", id] as const,
   },
+  colognes: ["colognes"] as const,
   projects: {
     all: ["projects"] as const,
     list: (params: ListProjectsParams) => ["projects", "list", params] as const,

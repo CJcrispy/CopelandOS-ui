@@ -4,6 +4,48 @@
  */
 
 export interface paths {
+    "/api/colognes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List colognes */
+        get: operations["listColognes"];
+        put?: never;
+        /**
+         * Add a cologne
+         * @description `visibility` defaults to `PRIVATE`.
+         */
+        post: operations["createCologne"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/colognes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace a cologne
+         * @description Full replacement: omitted fields are cleared.
+         */
+        put: operations["replaceCologne"];
+        post?: never;
+        /** Delete a cologne */
+        delete: operations["deleteCologne"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/household/people": {
         parameters: {
             query?: never;
@@ -360,11 +402,9 @@ export interface paths {
         put?: never;
         /**
          * Create a recipe
-         * @description Creates a recipe owned by the authenticated user with **title only**.
+         * @description Creates a recipe owned by the authenticated user. Only the title is required.
          *
          *     Defaults: `visibility` = `PRIVATE`; no ingredients, steps, or categories.
-         *
-         *     Enrich the recipe afterward using PATCH and the ingredients, steps, and categories endpoints.
          */
         post: operations["createRecipe"];
         delete?: never;
@@ -385,7 +425,11 @@ export interface paths {
          * @description Returns a recipe when the caller is permitted to view it based on visibility and ownership rules.
          */
         get: operations["getRecipeById"];
-        put?: never;
+        /**
+         * Replace a recipe
+         * @description Full replacement, including ingredients, steps and categories: omitted fields are cleared.
+         */
+        put: operations["replaceRecipe"];
         post?: never;
         /**
          * Delete a recipe
@@ -405,6 +449,66 @@ export interface paths {
          *     **Members** may update only recipes they own. **OWNER** may update any recipe.
          */
         patch: operations["updateRecipe"];
+        trace?: never;
+    };
+    "/api/recipes/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read a recipe from a web page
+         * @description Reads the recipe data that recipe sites embed in their pages. Nothing is saved. Only public websites are allowed.
+         */
+        post: operations["importRecipe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a photo
+         * @description JPEG only, up to 5 MB.
+         */
+        post: operations["uploadPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/photos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open a photo
+         * @description Needs no login, so that pages can show it. Anyone with the full address can open it.
+         */
+        get: operations["getPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/recipes/{recipeId}/ingredients": {
@@ -647,6 +751,57 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        Season: "SPRING" | "SUMMER" | "FALL" | "WINTER";
+        CologneRequest: {
+            name: string;
+            /** @description The brand that makes it */
+            house?: string | null;
+            /** @description Web address, or a path returned by `POST /api/photos` */
+            imageUrl?: string | null;
+            /** @description Colour of the juice */
+            color: string;
+            topNotes?: string | null;
+            heartNotes?: string | null;
+            baseNotes?: string | null;
+            seasons?: components["schemas"]["Season"][];
+            sizeMl?: number | null;
+            remainingPercent: number;
+            rating?: number | null;
+            visibility?: components["schemas"]["Visibility"];
+        };
+        Cologne: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description The brand that makes it */
+            house?: string | null;
+            /** @description Web address, or a path returned by `POST /api/photos` */
+            imageUrl?: string | null;
+            /** @description Colour of the juice */
+            color: string;
+            topNotes?: string | null;
+            heartNotes?: string | null;
+            baseNotes?: string | null;
+            seasons: components["schemas"]["Season"][];
+            sizeMl?: number | null;
+            remainingPercent: number;
+            rating?: number | null;
+            visibility: components["schemas"]["Visibility"];
+            /** Format: uuid */
+            ownerId: string;
+            ownerUsername: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ApiResponseCologne: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Cologne"];
+        };
+        ApiResponseCologneList: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Cologne"][];
+        };
         /**
          * @description Household records can never be PUBLIC.
          * @enum {string}
@@ -974,13 +1129,13 @@ export interface components {
             id: string;
             /** @description Ingredient name (find-or-create on write) */
             ingredientName: string;
-            quantity: string;
+            quantity?: string | null;
             unit?: string | null;
         };
         RecipeIngredientRequest: {
             ingredientName: string;
-            quantity: string;
-            unit?: string;
+            quantity?: string | null;
+            unit?: string | null;
         };
         RecipeStep: {
             /** Format: uuid */
@@ -1003,6 +1158,10 @@ export interface components {
             prepTimeMinutes?: number | null;
             cookTimeMinutes?: number | null;
             visibility: components["schemas"]["Visibility"];
+            /** @description Web address, or an `/api/photos/{id}` path on this API */
+            imageUrl?: string | null;
+            /** @description Page the recipe came from */
+            sourceUrl?: string | null;
             categories: components["schemas"]["RecipeCategory"][];
             ingredients: components["schemas"]["RecipeIngredient"][];
             /** @description Ordered by stepNumber ascending */
@@ -1015,9 +1174,23 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        /** @description Minimum create payload. Enrich the recipe afterward with PATCH and child-resource endpoints. */
+        /** @description A whole recipe. Only the title is required. When replacing, anything left out is cleared. */
         RecipeCreateRequest: {
             title: string;
+            description?: string | null;
+            servings?: number | null;
+            prepTimeMinutes?: number | null;
+            cookTimeMinutes?: number | null;
+            /** @description Defaults to `PRIVATE` when omitted */
+            visibility?: components["schemas"]["Visibility"];
+            /** @description Web address, or a path returned by `POST /api/photos` */
+            imageUrl?: string | null;
+            /** @description Page the recipe came from */
+            sourceUrl?: string | null;
+            categories?: components["schemas"]["RecipeCategory"][];
+            ingredients?: components["schemas"]["RecipeIngredientRequest"][];
+            /** @description Instructions in order */
+            steps?: string[];
         };
         /** @description Partial update of recipe metadata only. Use child endpoints for ingredients, steps, and categories. */
         RecipeUpdateRequest: {
@@ -1211,6 +1384,34 @@ export interface components {
         ApiResponseUserPage: components["schemas"]["ApiResponse"] & {
             data?: components["schemas"]["PageResponseUser"];
         };
+        RecipeImportRequest: {
+            url: string;
+        };
+        /** @description What the page says, for the user to check. Nothing is saved. */
+        RecipeImport: {
+            title: string;
+            description?: string | null;
+            servings?: number | null;
+            prepTimeMinutes?: number | null;
+            cookTimeMinutes?: number | null;
+            /** @description Photo on the page */
+            imageUrl?: string | null;
+            sourceUrl: string;
+            categories: components["schemas"]["RecipeCategory"][];
+            /** @description Lines as written, e.g. `2 cups flour` */
+            ingredients: string[];
+            steps: string[];
+        };
+        Photo: {
+            /** @description Path on this API, to store as an item's image */
+            url: string;
+        };
+        ApiResponseRecipeImport: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["RecipeImport"];
+        };
+        ApiResponsePhoto: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Photo"];
+        };
     };
     responses: {
         /** @description Bad request */
@@ -1289,6 +1490,107 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listColognes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All colognes visible to the caller, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseCologneList"];
+                };
+            };
+        };
+    };
+    createCologne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CologneRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseCologne"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    replaceCologne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CologneRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseCologne"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteCologne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listPeople: {
         parameters: {
             query?: never;
@@ -2126,6 +2428,37 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    replaceRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseRecipe"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     deleteRecipe: {
         parameters: {
             query?: never;
@@ -2178,6 +2511,82 @@ export interface operations {
             400: components["responses"]["ValidationError"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    importRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Recipe found on the page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseRecipeImport"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    uploadPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+            };
+        };
+        responses: {
+            /** @description Photo saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponsePhoto"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    getPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
             404: components["responses"]["NotFound"];
         };
     };

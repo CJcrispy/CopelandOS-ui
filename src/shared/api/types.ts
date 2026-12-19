@@ -38,14 +38,15 @@ export type GameUpdateRequest = Schemas["GameUpdateRequest"];
 
 export type Recipe = Schemas["Recipe"];
 export type RecipeCreateRequest = Schemas["RecipeCreateRequest"];
-export type RecipeUpdateRequest = Schemas["RecipeUpdateRequest"];
 export type RecipeIngredient = Schemas["RecipeIngredient"];
 export type RecipeIngredientRequest = Schemas["RecipeIngredientRequest"];
-export type RecipeIngredientUpdateRequest = Schemas["RecipeIngredientUpdateRequest"];
-export type RecipeStep = Schemas["RecipeStep"];
-export type RecipeStepRequest = Schemas["RecipeStepRequest"];
-export type RecipeStepUpdateRequest = Schemas["RecipeStepUpdateRequest"];
-export type RecipeCategoryAddRequest = Schemas["RecipeCategoryAddRequest"];
+export type RecipeImport = Schemas["RecipeImport"];
+
+export type Photo = Schemas["Photo"];
+
+export type Season = Schemas["Season"];
+export type Cologne = Schemas["Cologne"];
+export type CologneRequest = Schemas["CologneRequest"];
 
 export type Project = Schemas["Project"];
 export type ProjectCreateRequest = Schemas["ProjectCreateRequest"];

@@ -26,6 +26,19 @@ export function EnumOptions({ values }: { values: readonly string[] }) {
   ));
 }
 
+/** Several of these with the same `register` name pick any number of options. */
+export function PillCheckbox({
+  label,
+  ...props
+}: { label: string } & React.ComponentProps<"input">) {
+  return (
+    <label className="border-input has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-ring/50 cursor-pointer rounded-full border px-3 py-1 text-sm has-focus-visible:ring-3">
+      <input type="checkbox" className="sr-only" {...props} />
+      {label}
+    </label>
+  );
+}
+
 interface FieldProps {
   id: string;
   label: string;
