@@ -14,6 +14,7 @@ export type ProjectStatus = Schemas["ProjectStatus"];
 export type ProjectPriority = Schemas["ProjectPriority"];
 export type ProjectCategory = Schemas["ProjectCategory"];
 export type TaskStatus = Schemas["TaskStatus"];
+export type ContactCategory = Schemas["ContactCategory"];
 
 export type LoginRequest = Schemas["LoginRequest"];
 export type LoginResponse = Schemas["LoginResponse"];
@@ -54,6 +55,11 @@ export type ProjectTaskCreateRequest = Schemas["ProjectTaskCreateRequest"];
 export type ProjectTaskUpdateRequest = Schemas["ProjectTaskUpdateRequest"];
 export type ProjectLabel = Schemas["ProjectLabel"];
 export type ProjectLabelCreateRequest = Schemas["ProjectLabelCreateRequest"];
+
+export type Person = Schemas["Person"];
+export type PersonRequest = Schemas["PersonRequest"];
+export type Contact = Schemas["Contact"];
+export type ContactRequest = Schemas["ContactRequest"];
 
 export interface PageResponse<T> {
   content: T[];

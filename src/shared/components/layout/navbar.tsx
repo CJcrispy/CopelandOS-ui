@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { Palette } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -9,50 +8,34 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import { SearchBar } from "@/shared/components/search-bar";
 import { ThemeSelector } from "@/shared/components/theme-selector";
 import { UserMenu } from "@/shared/components/user-menu";
-import { useUIStore } from "@/features/ui/stores/ui-store";
 
 export function Navbar() {
-  const pathname = usePathname();
-  const { globalSearchQuery, setGlobalSearchQuery } = useUIStore();
-
-  const isCollections = pathname.startsWith("/collections");
+  const today = new Date().toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-border/60 bg-background/85 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
-      <SidebarTrigger className="-ml-1" />
+    <header className="mx-auto flex h-16 w-full max-w-[100rem] shrink-0 items-center gap-1 px-4 md:px-6">
+      <p className="font-heading mr-auto text-lg font-medium">{today}</p>
 
-      <div className="hidden flex-1 md:block">
-        <SearchBar
-          value={globalSearchQuery}
-          onChange={setGlobalSearchQuery}
-          placeholder={
-            isCollections
-              ? "Search collections..."
-              : "Search your library, games, recipes..."
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button variant="ghost" size="icon" aria-label="Theme settings">
+              <Palette className="size-4" />
+            </Button>
           }
         />
-      </div>
+        <DropdownMenuContent align="end" className="w-80 p-4">
+          <ThemeSelector />
+        </DropdownMenuContent>
+      </DropdownMenu>
 
-      <div className="ml-auto flex items-center gap-1">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button variant="ghost" size="icon" aria-label="Theme settings">
-                <Palette className="size-4" />
-              </Button>
-            }
-          />
-          <DropdownMenuContent align="end" className="w-72 p-4">
-            <ThemeSelector />
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        <UserMenu showName />
-      </div>
+      <UserMenu showName />
     </header>
   );
 }

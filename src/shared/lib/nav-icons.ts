@@ -7,6 +7,7 @@ import {
   Code,
   FolderKanban,
   Gamepad2,
+  HeartHandshake,
   Home,
   LayoutDashboard,
   Library,
@@ -29,6 +30,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Library,
   Code,
   FolderKanban,
+  HeartHandshake,
 };
 
 export function getNavIcon(name: string): LucideIcon {

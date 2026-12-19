@@ -8,6 +8,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 
 import type { AuthContextValue, LoginCredentials } from "@/features/auth/types";
@@ -44,6 +45,7 @@ async function fetchCurrentUser(): Promise<CurrentUserResult> {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -98,38 +100,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [pathname, router]);
 
-  const login = useCallback(async (credentials: LoginCredentials) => {
-    setProfileError(null);
+  const login = useCallback(
+    async (credentials: LoginCredentials) => {
+      setProfileError(null);
 
-    const response = await authApi.login({
-      username: credentials.username,
-      password: credentials.password,
-    });
+      const response = await authApi.login({
+        username: credentials.username,
+        password: credentials.password,
+      });
 
-    tokenStorage.setTokens(response.accessToken);
+      tokenStorage.setTokens(response.accessToken);
+      // An expired session skips logout, so the previous user's data may still be cached.
+      queryClient.clear();
 
-    const result = await fetchCurrentUser();
+      const result = await fetchCurrentUser();
 
-    if (result.status === "success") {
-      setUser(result.user);
-      return result.user;
-    }
+      if (result.status === "success") {
+        setUser(result.user);
+        return result.user;
+      }
 
-    clearLocalSession();
-    setUser(null);
+      clearLocalSession();
+      setUser(null);
 
-    if (result.status === "unauthorized") {
-      throw new Error("Signed in, but your session was rejected. Please try again.");
-    }
+      if (result.status === "unauthorized") {
+        throw new Error("Signed in, but your session was rejected. Please try again.");
+      }
 
-    throw new Error(result.message);
-  }, []);
+      throw new Error(result.message);
+    },
+    [queryClient],
+  );
 
   const logout = useCallback(async () => {
     clearLocalSession();
+    queryClient.clear();
     setUser(null);
     setProfileError(null);
-  }, []);
+  }, [queryClient]);
 
   const hasRole = useCallback((role: Role) => userHasRole(user, role), [user]);
 

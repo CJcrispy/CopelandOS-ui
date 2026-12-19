@@ -7,3 +7,4 @@ export { booksApi } from "@/shared/api/services/books";
 export { gamesApi } from "@/shared/api/services/games";
 export { recipesApi } from "@/shared/api/services/recipes";
 export { projectsApi } from "@/shared/api/services/projects";
+export { contactsApi, peopleApi } from "@/shared/api/services/household";

@@ -24,12 +24,11 @@ export const PUBLIC_NAV_ITEMS = [
 ] as const;
 
 export const AUTH_NAV_ITEMS = [
-  { title: "Dashboard", href: ROUTES.dashboard, icon: "LayoutDashboard" },
+  { title: "Home", href: ROUTES.dashboard, icon: "Home" },
+  { title: "Household", href: ROUTES.household, icon: "HeartHandshake" },
   { title: "Projects", href: ROUTES.projects.root, icon: "FolderKanban" },
-  { title: "Collections", href: ROUTES.collections.root, icon: "Library" },
+  ...PUBLIC_COLLECTION_NAV_ITEMS,
   { title: "Calendar", href: ROUTES.calendar, icon: "Calendar" },
-  { title: "Profile", href: ROUTES.profile, icon: "User" },
-  { title: "Settings", href: ROUTES.settings, icon: "Settings" },
 ] as const;
 
 export const OWNER_NAV_ITEMS = [
