@@ -1,46 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
+import { ArrowLeft, ExternalLink, Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { formatEnumLabel, RECIPE_CATEGORY_OPTIONS } from "@/shared/api/enums";
+import { useAuth } from "@/features/auth/context/auth-context";
+import { RecipeDialog } from "@/features/recipes/components/recipe-dialog";
+import { RecipePhoto } from "@/features/recipes/components/recipe-photo";
+import { formatMinutes, ingredientAmount } from "@/features/recipes/lib";
+import { formatEnumLabel } from "@/shared/api/enums";
 import { getApiErrorMessage } from "@/shared/api/errors";
-import {
-  useRecipe,
-  useRecipeCategories,
-  useRecipeIngredients,
-  useRecipeSteps,
-} from "@/shared/api/hooks/use-recipes";
-import { DetailHeader } from "@/shared/components/detail-header";
+import { useRecipe } from "@/shared/api/hooks/use-recipes";
+import { LoadingSpinner } from "@/shared/components/loading-spinner";
 import { FadeIn } from "@/shared/components/motion";
 import { PageContainer } from "@/shared/components/page-container";
-import { LoadingSpinner } from "@/shared/components/loading-spinner";
 import { ROUTES } from "@/shared/constants/routes";
-import type { RecipeCategory } from "@/shared/api/types";
 
 interface RecipeDetailViewProps {
   recipeId: string;
 }
 
-const selectClassName =
-  "flex h-10 w-full rounded-md border border-border/60 bg-background/60 px-3 text-sm outline-none focus-visible:border-accent/50 focus-visible:ring-2 focus-visible:ring-accent/20";
-
 export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
+  const { user, hasRole } = useAuth();
   const { data: recipe, isLoading, error } = useRecipe(recipeId);
-  const ingredients = useRecipeIngredients(recipeId);
-  const steps = useRecipeSteps(recipeId);
-  const categories = useRecipeCategories(recipeId);
-
-  const [ingredientName, setIngredientName] = useState("");
-  const [ingredientQuantity, setIngredientQuantity] = useState("");
-  const [ingredientUnit, setIngredientUnit] = useState("");
-  const [stepInstruction, setStepInstruction] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<RecipeCategory>("DINNER");
-  const [formError, setFormError] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
   if (isLoading) {
     return (
@@ -53,208 +37,139 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
   if (error || !recipe) {
     return (
       <PageContainer className="py-12">
-        <p className="text-sm text-destructive">
+        <p className="text-destructive text-sm">
           {getApiErrorMessage(error, "Recipe not found.")}
         </p>
       </PageContainer>
     );
   }
 
+  const facts = [
+    recipe.prepTimeMinutes && ["Prep", formatMinutes(recipe.prepTimeMinutes)],
+    recipe.cookTimeMinutes && ["Cook", formatMinutes(recipe.cookTimeMinutes)],
+    recipe.servings && ["Serves", recipe.servings],
+  ].filter((fact) => !!fact);
+
   return (
     <PageContainer className="py-8 md:py-12">
       <FadeIn>
-        <Link
-          href={ROUTES.collections.recipes}
-          className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" />
-          Back to Cookbook
-        </Link>
-
-        <div className="space-y-10">
-          <DetailHeader
-            title={recipe.title}
-            subtitle={recipe.description ?? undefined}
-            badges={recipe.categories.map((category) => formatEnumLabel(category))}
-          />
-
-          <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-            {recipe.prepTimeMinutes != null ? <span>Prep {recipe.prepTimeMinutes} min</span> : null}
-            {recipe.cookTimeMinutes != null ? <span>Cook {recipe.cookTimeMinutes} min</span> : null}
-            {recipe.servings != null ? <span>Serves {recipe.servings}</span> : null}
-          </div>
-
-          <div className="grid gap-10 lg:grid-cols-2">
-            <section className="space-y-4 rounded-2xl border border-border/50 bg-card/50 p-5">
-              <h2 className="text-lg font-semibold">Ingredients</h2>
-              <ul className="space-y-2">
-                {recipe.ingredients.map((ingredient) => (
-                  <li
-                    key={ingredient.id}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-border/40 bg-muted/20 px-3 py-2 text-sm"
-                  >
-                    <span>
-                      {ingredient.quantity}
-                      {ingredient.unit ? ` ${ingredient.unit}` : ""} {ingredient.ingredientName}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => ingredients.remove.mutate(ingredient.id)}
-                    >
-                      Remove
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-              <form
-                className="space-y-3 border-t border-border/40 pt-4"
-                onSubmit={async (event) => {
-                  event.preventDefault();
-                  setFormError(null);
-                  try {
-                    await ingredients.add.mutateAsync({
-                      ingredientName,
-                      quantity: ingredientQuantity,
-                      unit: ingredientUnit || undefined,
-                    });
-                    setIngredientName("");
-                    setIngredientQuantity("");
-                    setIngredientUnit("");
-                  } catch (submitError) {
-                    setFormError(getApiErrorMessage(submitError));
-                  }
-                }}
-              >
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <Input
-                    placeholder="Name"
-                    value={ingredientName}
-                    onChange={(event) => setIngredientName(event.target.value)}
-                    required
-                  />
-                  <Input
-                    placeholder="Quantity"
-                    value={ingredientQuantity}
-                    onChange={(event) => setIngredientQuantity(event.target.value)}
-                    required
-                  />
-                  <Input
-                    placeholder="Unit"
-                    value={ingredientUnit}
-                    onChange={(event) => setIngredientUnit(event.target.value)}
-                  />
-                </div>
-                <Button type="submit" size="sm" disabled={ingredients.add.isPending}>
-                  Add ingredient
-                </Button>
-              </form>
-            </section>
-
-            <section className="space-y-4 rounded-2xl border border-border/50 bg-card/50 p-5">
-              <h2 className="text-lg font-semibold">Steps</h2>
-              <ol className="space-y-3">
-                {recipe.steps.map((step) => (
-                  <li
-                    key={step.id}
-                    className="flex items-start justify-between gap-3 rounded-lg border border-border/40 bg-muted/20 p-3 text-sm"
-                  >
-                    <div className="flex gap-3">
-                      <span className="font-semibold text-primary">{step.stepNumber}.</span>
-                      <span className="text-muted-foreground">{step.instruction}</span>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => steps.remove.mutate(step.id)}
-                    >
-                      Remove
-                    </Button>
-                  </li>
-                ))}
-              </ol>
-              <form
-                className="space-y-3 border-t border-border/40 pt-4"
-                onSubmit={async (event) => {
-                  event.preventDefault();
-                  setFormError(null);
-                  try {
-                    await steps.add.mutateAsync({ instruction: stepInstruction });
-                    setStepInstruction("");
-                  } catch (submitError) {
-                    setFormError(getApiErrorMessage(submitError));
-                  }
-                }}
-              >
-                <textarea
-                  className={`${selectClassName} min-h-[88px] resize-none py-2`}
-                  placeholder="Instruction"
-                  value={stepInstruction}
-                  onChange={(event) => setStepInstruction(event.target.value)}
-                  required
-                />
-                <Button type="submit" size="sm" disabled={steps.add.isPending}>
-                  Add step
-                </Button>
-              </form>
-            </section>
-          </div>
-
-          <section className="space-y-4 rounded-2xl border border-border/50 bg-card/50 p-5">
-            <h2 className="text-lg font-semibold">Categories</h2>
-            <div className="flex flex-wrap gap-2">
-              {recipe.categories.map((category) => (
-                <Button
-                  key={category}
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => categories.remove.mutate(category)}
-                >
-                  {formatEnumLabel(category)} ×
-                </Button>
-              ))}
-            </div>
-            <form
-              className="flex flex-col gap-3 sm:flex-row sm:items-end"
-              onSubmit={async (event) => {
-                event.preventDefault();
-                setFormError(null);
-                try {
-                  await categories.add.mutateAsync({ category: selectedCategory });
-                } catch (submitError) {
-                  setFormError(getApiErrorMessage(submitError));
-                }
-              }}
-            >
-              <div className="space-y-2">
-                <Label htmlFor="recipe-category">Category</Label>
-                <select
-                  id="recipe-category"
-                  className={selectClassName}
-                  value={selectedCategory}
-                  onChange={(event) =>
-                    setSelectedCategory(event.target.value as RecipeCategory)
-                  }
-                >
-                  {RECIPE_CATEGORY_OPTIONS.map((category) => (
-                    <option key={category} value={category}>
-                      {formatEnumLabel(category)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <Button type="submit" size="sm" disabled={categories.add.isPending}>
-                Add category
-              </Button>
-            </form>
-          </section>
-
-          {formError ? <p className="text-sm text-destructive">{formError}</p> : null}
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <Link
+            href={ROUTES.collections.recipes}
+            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm transition-colors"
+          >
+            <ArrowLeft className="size-4" />
+            Back to Cookbook
+          </Link>
+          {hasRole("OWNER") || user?.id === recipe.ownerId ? (
+            <Button variant="outline" onClick={() => setIsEditing(true)}>
+              <Pencil />
+              Edit
+            </Button>
+          ) : null}
         </div>
+
+        {/* A printed page keeps its paper color in dark mode. */}
+        <article className="overflow-clip rounded-3xl bg-[#fdf8ec] text-[#3b2a24] shadow-xl">
+          <header className={recipe.imageUrl ? "grid lg:grid-cols-2" : undefined}>
+            {recipe.imageUrl ? (
+              <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-120">
+                <RecipePhoto src={recipe.imageUrl} />
+              </div>
+            ) : null}
+            <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
+              {recipe.categories.length > 0 ? (
+                <p className="text-sm font-semibold text-[#a8481f]">
+                  {recipe.categories.map(formatEnumLabel).join(" · ")}
+                </p>
+              ) : null}
+              <h1 className="text-3xl leading-[1.05] font-semibold text-balance wrap-anywhere sm:text-5xl">
+                {recipe.title}
+              </h1>
+              {recipe.description ? (
+                <p className="max-w-prose text-lg text-pretty wrap-anywhere whitespace-pre-line">
+                  {recipe.description}
+                </p>
+              ) : null}
+              {facts.length > 0 ? (
+                <dl className="flex flex-wrap gap-x-8 gap-y-3 border-t border-[#3b2a24]/20 pt-5">
+                  {facts.map(([label, value]) => (
+                    <div key={label}>
+                      <dt className="text-sm text-[#3b2a24]/75">{label}</dt>
+                      <dd className="font-heading text-xl font-semibold">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              {recipe.sourceUrl ? (
+                <a
+                  href={recipe.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-[#a8481f] underline underline-offset-4"
+                >
+                  {recipe.sourceUrl.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]}
+                  <ExternalLink className="size-3.5" aria-hidden />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              ) : null}
+            </div>
+          </header>
+
+          <div className="grid gap-12 border-t border-[#3b2a24]/20 p-6 sm:p-10 lg:grid-cols-[minmax(0,20rem)_1fr] lg:gap-16">
+            <section
+              aria-labelledby="ingredients"
+              className="self-start lg:sticky lg:top-24"
+            >
+              <h2 id="ingredients" className="mb-4 text-2xl font-semibold">
+                Ingredients
+              </h2>
+              {recipe.ingredients.length > 0 ? (
+                <ul className="divide-y divide-[#3b2a24]/15">
+                  {recipe.ingredients.map((ingredient) => (
+                    <li key={ingredient.id} className="py-2.5 wrap-anywhere">
+                      <strong className="font-semibold">
+                        {ingredientAmount(ingredient)}
+                      </strong>{" "}
+                      {ingredient.ingredientName}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[#3b2a24]/75">No ingredients written down yet.</p>
+              )}
+            </section>
+
+            <section aria-labelledby="method">
+              <h2 id="method" className="mb-4 text-2xl font-semibold">
+                Method
+              </h2>
+              {recipe.steps.length > 0 ? (
+                <ol className="space-y-6">
+                  {recipe.steps.map((step) => (
+                    <li key={step.id} className="flex gap-5">
+                      <span
+                        aria-hidden
+                        className="font-heading w-8 shrink-0 text-3xl leading-none font-semibold text-[#a8481f]"
+                      >
+                        {step.stepNumber}
+                      </span>
+                      <p className="max-w-prose text-lg leading-relaxed wrap-anywhere whitespace-pre-line">
+                        {step.instruction}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="text-[#3b2a24]/75">No steps written down yet.</p>
+              )}
+            </section>
+          </div>
+        </article>
       </FadeIn>
+      {isEditing ? (
+        <RecipeDialog recipe={recipe} onClose={() => setIsEditing(false)} />
+      ) : null}
     </PageContainer>
   );
 }

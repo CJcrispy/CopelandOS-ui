@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Tile } from "@/features/dashboard/components/tile";
 import { formatEnumLabel } from "@/shared/api/enums";
 import { useBooks } from "@/shared/api/hooks/use-books";
+import { useColognes } from "@/shared/api/hooks/use-colognes";
 import { useGames } from "@/shared/api/hooks/use-games";
 import { useRecipes } from "@/shared/api/hooks/use-recipes";
 import type { Project, ReadingStatus } from "@/shared/api/types";
@@ -53,6 +54,7 @@ export function NumbersTile({
   const books = useBooks(ONE);
   const games = useGames(ONE);
   const recipes = useRecipes(ONE);
+  const colognes = useColognes();
 
   const stats = [
     {
@@ -70,6 +72,11 @@ export function NumbersTile({
       value: recipes.data?.page.totalElements,
       href: ROUTES.collections.recipes,
     },
+    {
+      label: "Colognes",
+      value: colognes.data?.length,
+      href: ROUTES.collections.colognes,
+    },
     { label: "Active projects", value: activeProjects, href: ROUTES.projects.root },
   ];
 
@@ -85,7 +92,7 @@ export function NumbersTile({
           <Link
             key={stat.label}
             href={stat.href}
-            className="bg-muted hover:bg-accent focus-visible:ring-ring flex min-h-24 flex-col justify-between rounded-2xl p-3.5 outline-none focus-visible:ring-2"
+            className="bg-muted hover:bg-accent focus-visible:ring-ring flex min-h-24 flex-col justify-between rounded-2xl p-3.5 outline-none last:col-span-2 focus-visible:ring-2"
           >
             <span className="font-heading text-3xl leading-none font-semibold">
               {stat.value ?? "–"}

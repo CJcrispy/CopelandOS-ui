@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import { CreateRecipeDialog } from "@/features/recipes/components/create-recipe-dialog";
+import { RecipeDialog } from "@/features/recipes/components/recipe-dialog";
+import { RecipeGrid } from "@/features/recipes/components/recipe-grid";
 import { useRecipes } from "@/shared/api/hooks/use-recipes";
 import { RECIPE_CATEGORY_OPTIONS, enumToFilterOptions } from "@/shared/api/enums";
 import type { ListRecipesParams, RecipeCategory } from "@/shared/api/types";
@@ -14,7 +16,8 @@ import { ROUTES } from "@/shared/constants/routes";
 const CATEGORY_FILTERS = enumToFilterOptions(RECIPE_CATEGORY_OPTIONS);
 
 export function RecipesCollection() {
-  const [createOpen, setCreateOpen] = useState(false);
+  const router = useRouter();
+  const [isAdding, setIsAdding] = useState(false);
   const [params, setParams] = useState<ListRecipesParams>({
     page: 0,
     size: 9,
@@ -38,7 +41,9 @@ export function RecipesCollection() {
         isLoading={isLoading}
         error={error}
         search={params.title ?? ""}
-        onSearchChange={(title) => setParams((current) => ({ ...current, page: 0, title }))}
+        onSearchChange={(title) =>
+          setParams((current) => ({ ...current, page: 0, title }))
+        }
         searchPlaceholder="Search by title..."
         filters={CATEGORY_FILTERS}
         filterValue={params.category ?? ""}
@@ -55,11 +60,17 @@ export function RecipesCollection() {
         emptyIconName="ChefHat"
         emptyTitle="No recipes found"
         emptyDescription="Try adjusting your search or filters."
-        aspect="landscape"
-        onCreateClick={() => setCreateOpen(true)}
-      />
+        onCreateClick={() => setIsAdding(true)}
+      >
+        <RecipeGrid recipes={data?.content ?? []} />
+      </ApiCollectionView>
 
-      <CreateRecipeDialog open={createOpen} onOpenChange={setCreateOpen} />
+      {isAdding ? (
+        <RecipeDialog
+          onClose={() => setIsAdding(false)}
+          onSaved={(recipe) => router.push(ROUTES.collections.recipe(recipe.id))}
+        />
+      ) : null}
     </PageContainer>
   );
 }

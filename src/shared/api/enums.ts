@@ -10,6 +10,7 @@ import type {
   ReadingStatus,
   RecipeCategory,
   Role,
+  Season,
   TaskStatus,
   Visibility,
 } from "@/shared/api/types";
@@ -114,6 +115,7 @@ export const CONTACT_CATEGORY_OPTIONS: ContactCategory[] = [
   "HOME_SERVICE",
   "OTHER",
 ];
+export const SEASON_OPTIONS: Season[] = ["SPRING", "SUMMER", "FALL", "WINTER"];
 export const ROLE_OPTIONS: Role[] = ["OWNER", "MEMBER", "GUEST"];
 
 export function formatEnumLabel(value: string) {

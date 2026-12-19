@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   Library,
   Settings,
+  SprayCan,
   User,
   Users,
   type LucideIcon,
@@ -31,6 +32,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Code,
   FolderKanban,
   HeartHandshake,
+  SprayCan,
 };
 
 export function getNavIcon(name: string): LucideIcon {

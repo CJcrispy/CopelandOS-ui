@@ -4,7 +4,7 @@ import { CollectionsHub } from "@/features/collections/components/collections-hu
 
 export const metadata: Metadata = {
   title: "Collections",
-  description: "Browse books, games, and recipes from the Copeland family.",
+  description: "Browse books, games, recipes, and colognes from the Copeland family.",
 };
 
 export default function CollectionsHubPage() {

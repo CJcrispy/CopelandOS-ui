@@ -10,6 +10,7 @@ import {
   FolderKanban,
   Gamepad2,
   HeartHandshake,
+  SprayCan,
   type LucideIcon,
 } from "lucide-react";
 
@@ -17,11 +18,16 @@ import { buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/context/auth-context";
 import { BookCover } from "@/features/books/components/book-cover";
 import { bookColor, spineSize } from "@/features/books/lib";
+import {
+  CologneAlcove,
+  STONE_WALL,
+} from "@/features/colognes/components/cologne-alcove";
 import { GameBox } from "@/features/games/components/game-box";
 import { GAME_CASES } from "@/features/games/lib";
 import { HeroDeck, type DeckCard } from "@/features/home/components/hero-deck";
 import { RecipeNote } from "@/features/home/components/recipe-note";
 import { useBooks } from "@/shared/api/hooks/use-books";
+import { useColognes } from "@/shared/api/hooks/use-colognes";
 import { useGames } from "@/shared/api/hooks/use-games";
 import { useRecipes } from "@/shared/api/hooks/use-recipes";
 import type { Book, Game, Recipe } from "@/shared/api/types";
@@ -117,7 +123,11 @@ function recipeCard(recipe: Recipe): DeckCard {
     kind: "Recipe",
     title: recipe.title,
     icon: ChefHat,
-    face: <RecipeNote title={recipe.title} />,
+    face: (
+      <CoverImage src={recipe.imageUrl}>
+        <RecipeNote title={recipe.title} />
+      </CoverImage>
+    ),
   };
 }
 
@@ -182,6 +192,7 @@ export function HomeView() {
   const booksQuery = useBooks({ ...NEWEST, size: 7 });
   const gamesQuery = useGames({ ...NEWEST, size: 3 });
   const recipesQuery = useRecipes({ ...NEWEST, size: 3 });
+  const colognes = useColognes().data?.slice(0, 3) ?? [];
 
   const [isOverdue, setIsOverdue] = useState(false);
   useEffect(() => {
@@ -243,7 +254,7 @@ export function HomeView() {
           <h2 id="pick-a-shelf" className="mb-8 text-center text-4xl font-semibold">
             Pick a shelf
           </h2>
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2">
             <FadeIn>
               <ShelfPanel
                 title="Books"
@@ -318,9 +329,32 @@ export function HomeView() {
                       NOTE_TILTS[index],
                     )}
                   >
-                    <RecipeNote title={recipe.title} className="pt-5" />
+                    <CoverImage src={recipe.imageUrl}>
+                      <RecipeNote title={recipe.title} className="pt-5" />
+                    </CoverImage>
                   </span>
                 ))}
+              </ShelfPanel>
+            </FadeIn>
+
+            <FadeIn delay={0.24}>
+              <ShelfPanel
+                title="Cologne"
+                description="Something for every season, and what's running low."
+                href={ROUTES.collections.colognes}
+                icon={SprayCan}
+                tint={STONE_WALL}
+                isEmpty={colognes.length === 0}
+              >
+                <span className="flex h-full items-start gap-6 pt-6">
+                  {colognes.map((cologne) => (
+                    <CologneAlcove
+                      key={cologne.id}
+                      cologne={cologne}
+                      className="w-28"
+                    />
+                  ))}
+                </span>
               </ShelfPanel>
             </FadeIn>
           </div>

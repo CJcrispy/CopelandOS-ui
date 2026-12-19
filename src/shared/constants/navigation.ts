@@ -6,6 +6,7 @@ export const COLLECTION_NAV_ITEMS = [
   { title: "Books", href: ROUTES.collections.books, icon: "BookOpen" },
   { title: "Games", href: ROUTES.collections.games, icon: "Gamepad2" },
   { title: "Cookbook", href: ROUTES.collections.recipes, icon: "ChefHat" },
+  { title: "Cologne", href: ROUTES.collections.colognes, icon: "SprayCan" },
   {
     title: "Projects",
     href: ROUTES.projects.root,
