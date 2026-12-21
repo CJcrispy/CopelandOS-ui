@@ -43,3 +43,7 @@ export function useUpdateBook(id: string) {
     },
   });
 }
+
+export function useLookupBooks() {
+  return useMutation({ mutationFn: (q: string) => booksApi.lookup(q) });
+}

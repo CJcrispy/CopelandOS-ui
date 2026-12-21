@@ -19,16 +19,22 @@ import {
   GAME_STATUS_OPTIONS,
   PLATFORM_OPTIONS,
   VISIBILITY_OPTIONS,
+  formatEnumLabel,
 } from "@/shared/api/enums";
 import { getApiErrorMessage } from "@/shared/api/errors";
-import { useCreateGame, useUpdateGame } from "@/shared/api/hooks/use-games";
-import type { Game } from "@/shared/api/types";
+import {
+  useCreateGame,
+  useLookupGames,
+  useUpdateGame,
+} from "@/shared/api/hooks/use-games";
+import type { Game, GameMatch } from "@/shared/api/types";
 import {
   EnumOptions,
   Field,
   coverImageSchema,
   selectClassName,
 } from "@/shared/components/form-field";
+import { LookupSearch } from "@/shared/components/lookup-search";
 
 const schema = z.object({
   title: z.string().trim().min(1, "Title is required.").max(255),
@@ -53,11 +59,14 @@ export function GameDialog({ game, onClose, onSaved }: GameDialogProps) {
   const createGame = useCreateGame();
   const updateGame = useUpdateGame(game?.id ?? "");
   const save = game ? updateGame : createGame;
+  const lookup = useLookupGames();
 
   const {
     register,
     handleSubmit,
     setError,
+    reset,
+    getValues,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -71,6 +80,21 @@ export function GameDialog({ game, onClose, onSaved }: GameDialogProps) {
       visibility: game?.visibility ?? "PRIVATE",
     },
   });
+
+  const fillIn = (match: GameMatch) => {
+    const values = getValues();
+    reset({
+      ...values,
+      title: match.title,
+      coverImage: match.coverImage ?? "",
+      releaseDate: match.releaseDate ?? "",
+      genre: match.genre,
+      // Keep the chosen platform if the game is on it.
+      platform: match.platforms.includes(values.platform)
+        ? values.platform
+        : (match.platforms[0] ?? values.platform),
+    });
+  };
 
   const onSubmit = (values: FormValues) => {
     // The API ignores an empty date, so saving would silently keep the old one.
@@ -98,6 +122,20 @@ export function GameDialog({ game, onClose, onSaved }: GameDialogProps) {
           <DialogTitle>{game ? "Edit game" : "Add a game"}</DialogTitle>
           <DialogDescription>Only the title is required.</DialogDescription>
         </DialogHeader>
+
+        {game ? null : (
+          <LookupSearch
+            id="game-lookup"
+            label="Search by title"
+            search={lookup}
+            describe={(match) =>
+              [match.releaseDate?.slice(0, 4), ...match.platforms.map(formatEnumLabel)]
+                .filter(Boolean)
+                .join(" · ")
+            }
+            onPick={fillIn}
+          />
+        )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Field id="game-title" label="Title" error={errors.title?.message}>

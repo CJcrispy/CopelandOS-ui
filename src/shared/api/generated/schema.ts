@@ -471,6 +471,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lookup/books": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find books by name
+         * @description Searches Open Library so the add form can be filled in. Nothing is saved.
+         */
+        get: operations["lookupBooks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lookup/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find games by name
+         * @description Searches RAWG so the add form can be filled in. Nothing is saved. Answers 400 when the server has no RAWG key.
+         */
+        get: operations["lookupGames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/photos": {
         parameters: {
             query?: never;
@@ -1408,6 +1448,30 @@ export interface components {
         };
         ApiResponseRecipeImport: components["schemas"]["ApiResponse"] & {
             data?: components["schemas"]["RecipeImport"];
+        };
+        /** @description A book found by name, for the user to pick and check. Nothing is saved. */
+        BookMatch: {
+            title: string;
+            subtitle?: string | null;
+            author?: string | null;
+            coverImage?: string | null;
+            genre: components["schemas"]["BookGenre"];
+            firstPublishYear?: number | null;
+        };
+        /** @description A game found by name, for the user to pick and check. Nothing is saved. */
+        GameMatch: {
+            title: string;
+            /** Format: date */
+            releaseDate?: string | null;
+            coverImage?: string | null;
+            genre: components["schemas"]["GameGenre"];
+            platforms: components["schemas"]["Platform"][];
+        };
+        ApiResponseBookMatchList: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["BookMatch"][];
+        };
+        ApiResponseGameMatchList: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["GameMatch"][];
         };
         ApiResponsePhoto: components["schemas"]["ApiResponse"] & {
             data?: components["schemas"]["Photo"];
@@ -2534,6 +2598,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseRecipeImport"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    lookupBooks: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Up to 8 matches */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseBookMatchList"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    lookupGames: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Up to 8 matches */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGameMatchList"];
                 };
             };
             400: components["responses"]["ValidationError"];

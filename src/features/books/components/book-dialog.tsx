@@ -20,14 +20,19 @@ import {
   VISIBILITY_OPTIONS,
 } from "@/shared/api/enums";
 import { getApiErrorMessage } from "@/shared/api/errors";
-import { useCreateBook, useUpdateBook } from "@/shared/api/hooks/use-books";
-import type { Book } from "@/shared/api/types";
+import {
+  useCreateBook,
+  useLookupBooks,
+  useUpdateBook,
+} from "@/shared/api/hooks/use-books";
+import type { Book, BookMatch } from "@/shared/api/types";
 import {
   EnumOptions,
   Field,
   coverImageSchema,
   selectClassName,
 } from "@/shared/components/form-field";
+import { LookupSearch } from "@/shared/components/lookup-search";
 
 const schema = z.object({
   title: z.string().trim().min(1, "Title is required.").max(255),
@@ -52,10 +57,13 @@ export function BookDialog({ book, onClose, onSaved }: BookDialogProps) {
   const createBook = useCreateBook();
   const updateBook = useUpdateBook(book?.id ?? "");
   const save = book ? updateBook : createBook;
+  const lookup = useLookupBooks();
 
   const {
     register,
     handleSubmit,
+    reset,
+    getValues,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -69,6 +77,16 @@ export function BookDialog({ book, onClose, onSaved }: BookDialogProps) {
       visibility: book?.visibility ?? "PRIVATE",
     },
   });
+
+  const fillIn = (match: BookMatch) =>
+    reset({
+      ...getValues(),
+      title: match.title,
+      subtitle: match.subtitle ?? "",
+      author: match.author ?? "",
+      coverImage: match.coverImage ?? "",
+      genre: match.genre,
+    });
 
   // Emptied fields go as "": the API ignores null, so null would keep the old value.
   const onSubmit = (values: FormValues) =>
@@ -86,6 +104,18 @@ export function BookDialog({ book, onClose, onSaved }: BookDialogProps) {
           <DialogTitle>{book ? "Edit book" : "Add a book"}</DialogTitle>
           <DialogDescription>Only the title is required.</DialogDescription>
         </DialogHeader>
+
+        {book ? null : (
+          <LookupSearch
+            id="book-lookup"
+            label="Search by title or author"
+            search={lookup}
+            describe={(match) =>
+              [match.author, match.firstPublishYear].filter(Boolean).join(" · ")
+            }
+            onPick={fillIn}
+          />
+        )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Field id="book-title" label="Title" error={errors.title?.message}>

@@ -1,6 +1,7 @@
 import { apiRequest } from "@/shared/api/client";
 import type {
   Book,
+  BookMatch,
   BookCreateRequest,
   BookUpdateRequest,
   ListBooksParams,
@@ -43,6 +44,15 @@ export const booksApi = {
     return apiRequest<void>({
       method: "DELETE",
       url: `/books/${id}`,
+    });
+  },
+
+  /** Finds books by name to fill in the add form. Nothing is saved. */
+  lookup(q: string) {
+    return apiRequest<BookMatch[]>({
+      method: "GET",
+      url: "/lookup/books",
+      params: { q },
     });
   },
 };

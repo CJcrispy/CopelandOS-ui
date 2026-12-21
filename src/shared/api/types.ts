@@ -31,10 +31,12 @@ export type UserUpdateRequest = Schemas["UserUpdateRequest"];
 export type Book = Schemas["Book"];
 export type BookCreateRequest = Schemas["BookCreateRequest"];
 export type BookUpdateRequest = Schemas["BookUpdateRequest"];
+export type BookMatch = Schemas["BookMatch"];
 
 export type Game = Schemas["Game"];
 export type GameCreateRequest = Schemas["GameCreateRequest"];
 export type GameUpdateRequest = Schemas["GameUpdateRequest"];
+export type GameMatch = Schemas["GameMatch"];
 
 export type Recipe = Schemas["Recipe"];
 export type RecipeCreateRequest = Schemas["RecipeCreateRequest"];
