@@ -103,7 +103,8 @@ docker compose up -d --build
 
 ### Branches and automatic deploys
 
-- `main` is protected: changes only land through a pull request (no direct or force pushes, no exceptions).
-- Pushing to `test` deploys https://test.copelandos.app; merging a PR into `main` deploys https://copelandos.app.
+- `main` and `test` are protected: changes only land through a pull request (no direct or force pushes, no exceptions).
+- Every pull request runs the [UI tests](https://github.com/CJcrispy/copelandos-ui-tests) ([pr-tests.yml](.github/workflows/pr-tests.yml)), which must pass before it can merge. It also needs approval from a code owner ([CODEOWNERS](.github/CODEOWNERS)); repo admins can merge their own without it.
+- Merging a PR into `test` deploys https://test.copelandos.app; merging a PR into `main` deploys https://copelandos.app.
 - [.github/workflows/deploy.yml](.github/workflows/deploy.yml) asks `homelab-infra` to deploy the pushed commit; its runner on the server rebuilds the environment and fails if the containers don't become healthy. A failed deploy alerts Discord and ntfy and shows in `homelab-infra`'s Actions tab, not here.
-- Usual flow: push to `test`, check the test site, then open a PR from `test` to `main` and merge it with a merge commit (keeps the branches in sync).
+- Usual flow: open a PR from a feature branch to `test`, merge it, check the test site, then open a PR from `test` to `main` and merge it with a merge commit (keeps the branches in sync).
