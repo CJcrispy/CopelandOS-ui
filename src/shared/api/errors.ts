@@ -106,3 +106,14 @@ export function getApiErrorMessage(error: unknown, fallback = "Something went wr
 
   return fallback;
 }
+
+/** Retry outages, but not definite answers such as 404. 408 and 429 mean "try again". */
+export function shouldRetryQuery(failureCount: number, error: unknown) {
+  const isDefinite =
+    error instanceof ApiRequestError &&
+    error.status >= 400 &&
+    error.status < 500 &&
+    error.status !== 408 &&
+    error.status !== 429;
+  return !isDefinite && failureCount < 3;
+}
