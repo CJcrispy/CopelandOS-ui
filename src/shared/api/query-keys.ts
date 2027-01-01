@@ -24,10 +24,20 @@ export const queryKeys = {
     list: (params: ListRecipesParams) => ["recipes", "list", params] as const,
     detail: (id: string) => ["recipes", "detail", id] as const,
   },
+  colognes: ["colognes"] as const,
   projects: {
     all: ["projects"] as const,
     list: (params: ListProjectsParams) => ["projects", "list", params] as const,
     detail: (id: string) => ["projects", "detail", id] as const,
     tasks: (projectId: string) => ["projects", projectId, "tasks"] as const,
+  },
+  goals: {
+    all: ["goals"] as const,
+    year: (year: number) => ["goals", year] as const,
+  },
+  household: {
+    all: ["household"] as const,
+    people: ["household", "people"] as const,
+    contacts: ["household", "contacts"] as const,
   },
 };

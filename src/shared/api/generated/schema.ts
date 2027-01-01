@@ -4,6 +4,194 @@
  */
 
 export interface paths {
+    "/api/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the caller's goals for a year */
+        get: operations["listGoals"];
+        put?: never;
+        /**
+         * Add goals
+         * @description Each goal lands on a random empty square of the bingo card, while there are any.
+         */
+        post: operations["createGoals"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/shuffle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Deal a new bingo card
+         * @description Moves every goal to a random square. With more than 24 goals, finished ones always keep a square.
+         */
+        post: operations["shuffleGoals"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rename a goal or mark it done */
+        put: operations["replaceGoal"];
+        post?: never;
+        /** Delete a goal */
+        delete: operations["deleteGoal"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/colognes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List colognes */
+        get: operations["listColognes"];
+        put?: never;
+        /**
+         * Add a cologne
+         * @description `visibility` defaults to `PRIVATE`.
+         */
+        post: operations["createCologne"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/colognes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace a cologne
+         * @description Full replacement: omitted fields are cleared.
+         */
+        put: operations["replaceCologne"];
+        post?: never;
+        /** Delete a cologne */
+        delete: operations["deleteCologne"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/household/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List people */
+        get: operations["listPeople"];
+        put?: never;
+        /**
+         * Create a person
+         * @description `visibility` defaults to `FAMILY`.
+         */
+        post: operations["createPerson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/household/people/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace a person
+         * @description Full replacement: omitted fields are cleared.
+         */
+        put: operations["replacePerson"];
+        post?: never;
+        /**
+         * Delete a person
+         * @description Their contacts are kept as household contacts.
+         */
+        delete: operations["deletePerson"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/household/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List contacts */
+        get: operations["listContacts"];
+        put?: never;
+        /**
+         * Create a contact
+         * @description `visibility` defaults to `FAMILY`.
+         */
+        post: operations["createContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/household/contacts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace a contact
+         * @description Full replacement: omitted fields are cleared.
+         */
+        put: operations["replaceContact"];
+        post?: never;
+        /** Delete a contact */
+        delete: operations["deleteContact"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login": {
         parameters: {
             query?: never;
@@ -15,9 +203,29 @@ export interface paths {
         put?: never;
         /**
          * Authenticate and obtain a JWT
-         * @description Exchanges username and password for a short-lived JWT access token.
+         * @description Exchanges username and password for a short-lived JWT access token and a refresh token.
          */
         post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh access token
+         * @description Rotates the refresh token and returns a new access token pair.
+         */
+        post: operations["refresh"];
         delete?: never;
         options?: never;
         head?: never;
@@ -59,6 +267,26 @@ export interface paths {
          * @description Creates a new family user. **Only OWNER** may create users.
          */
         post: operations["createUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get current user profile
+         * @description Returns the profile of the currently authenticated user. The user is resolved from the JWT principal; no user ID or username is accepted from the client.
+         */
+        get: operations["getCurrentUser"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -233,11 +461,9 @@ export interface paths {
         put?: never;
         /**
          * Create a recipe
-         * @description Creates a recipe owned by the authenticated user with **title only**.
+         * @description Creates a recipe owned by the authenticated user. Only the title is required.
          *
          *     Defaults: `visibility` = `PRIVATE`; no ingredients, steps, or categories.
-         *
-         *     Enrich the recipe afterward using PATCH and the ingredients, steps, and categories endpoints.
          */
         post: operations["createRecipe"];
         delete?: never;
@@ -258,7 +484,11 @@ export interface paths {
          * @description Returns a recipe when the caller is permitted to view it based on visibility and ownership rules.
          */
         get: operations["getRecipeById"];
-        put?: never;
+        /**
+         * Replace a recipe
+         * @description Full replacement, including ingredients, steps and categories: omitted fields are cleared.
+         */
+        put: operations["replaceRecipe"];
         post?: never;
         /**
          * Delete a recipe
@@ -278,6 +508,106 @@ export interface paths {
          *     **Members** may update only recipes they own. **OWNER** may update any recipe.
          */
         patch: operations["updateRecipe"];
+        trace?: never;
+    };
+    "/api/recipes/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read a recipe from a web page
+         * @description Reads the recipe data that recipe sites embed in their pages. Nothing is saved. Only public websites are allowed.
+         */
+        post: operations["importRecipe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lookup/books": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find books by name
+         * @description Searches Open Library so the add form can be filled in. Nothing is saved.
+         */
+        get: operations["lookupBooks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lookup/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find games by name
+         * @description Searches RAWG so the add form can be filled in. Nothing is saved. Answers 400 when the server has no RAWG key.
+         */
+        get: operations["lookupGames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a photo
+         * @description JPEG only, up to 5 MB.
+         */
+        post: operations["uploadPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/photos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open a photo
+         * @description Needs no login, so that pages can show it. Anyone with the full address can open it.
+         */
+        get: operations["getPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/recipes/{recipeId}/ingredients": {
@@ -520,8 +850,161 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Goal: {
+            /** Format: uuid */
+            id: string;
+            year: number;
+            title: string;
+            done: boolean;
+            /** @description Place on the 5x5 card, left to right, top to bottom. 12 is the free middle square. Null when the card was full. */
+            square: number | null;
+        };
+        GoalsCreateRequest: {
+            year: number;
+            titles: string[];
+        };
+        GoalUpdateRequest: {
+            title: string;
+            done: boolean;
+        };
+        ApiResponseGoal: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Goal"];
+        };
+        ApiResponseGoalList: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Goal"][];
+        };
+        /** @enum {string} */
+        Season: "SPRING" | "SUMMER" | "FALL" | "WINTER";
+        CologneRequest: {
+            name: string;
+            /** @description The brand that makes it */
+            house?: string | null;
+            /** @description Web address, or a path returned by `POST /api/photos` */
+            imageUrl?: string | null;
+            /** @description Colour of the juice */
+            color: string;
+            topNotes?: string | null;
+            heartNotes?: string | null;
+            baseNotes?: string | null;
+            seasons?: components["schemas"]["Season"][];
+            sizeMl?: number | null;
+            remainingPercent: number;
+            rating?: number | null;
+            visibility?: components["schemas"]["Visibility"];
+        };
+        Cologne: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description The brand that makes it */
+            house?: string | null;
+            /** @description Web address, or a path returned by `POST /api/photos` */
+            imageUrl?: string | null;
+            /** @description Colour of the juice */
+            color: string;
+            topNotes?: string | null;
+            heartNotes?: string | null;
+            baseNotes?: string | null;
+            seasons: components["schemas"]["Season"][];
+            sizeMl?: number | null;
+            remainingPercent: number;
+            rating?: number | null;
+            visibility: components["schemas"]["Visibility"];
+            /** Format: uuid */
+            ownerId: string;
+            ownerUsername: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ApiResponseCologne: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Cologne"];
+        };
+        ApiResponseCologneList: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Cologne"][];
+        };
         /**
-         * @description Controls who can view a resource. `FAMILY` is reserved for future household sharing.
+         * @description Household records can never be PUBLIC.
+         * @enum {string}
+         */
+        HouseholdVisibility: "FAMILY" | "PRIVATE";
+        /** @enum {string} */
+        ContactCategory: "DOCTOR" | "DENTIST" | "PHARMACY" | "SCHOOL" | "CHILDCARE" | "EMERGENCY" | "HOME_SERVICE" | "OTHER";
+        Person: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: date */
+            birthDate?: string | null;
+            notes?: string | null;
+            visibility: components["schemas"]["HouseholdVisibility"];
+            /** Format: uuid */
+            ownerId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PersonRequest: {
+            name: string;
+            /** Format: date */
+            birthDate?: string | null;
+            notes?: string | null;
+            visibility?: components["schemas"]["HouseholdVisibility"];
+        };
+        Contact: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Null means the whole household.
+             */
+            personId?: string | null;
+            name: string;
+            category: components["schemas"]["ContactCategory"];
+            organization?: string | null;
+            phone?: string | null;
+            email?: string | null;
+            address?: string | null;
+            notes?: string | null;
+            visibility: components["schemas"]["HouseholdVisibility"];
+            /** Format: uuid */
+            ownerId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ContactRequest: {
+            /**
+             * Format: uuid
+             * @description Null means the whole household.
+             */
+            personId?: string | null;
+            name: string;
+            category: components["schemas"]["ContactCategory"];
+            organization?: string | null;
+            phone?: string | null;
+            email?: string | null;
+            address?: string | null;
+            notes?: string | null;
+            visibility?: components["schemas"]["HouseholdVisibility"];
+        };
+        ApiResponsePerson: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Person"];
+        };
+        ApiResponsePersonList: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Person"][];
+        };
+        ApiResponseContact: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Contact"];
+        };
+        ApiResponseContactList: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Contact"][];
+        };
+        /**
+         * @description Controls who can view a resource. `FAMILY` is readable by every signed-in family member.
          * @enum {string}
          */
         Visibility: "PUBLIC" | "FAMILY" | "PRIVATE";
@@ -558,10 +1041,22 @@ export interface components {
             tokenType: string;
             /**
              * Format: int64
-             * @description Token lifetime in seconds
-             * @example 3600
+             * @description Access token lifetime in seconds
+             * @example 900
              */
             expiresIn: number;
+            /** @description Opaque refresh token for obtaining new access tokens */
+            refreshToken: string;
+            /**
+             * Format: int64
+             * @description Refresh token lifetime in seconds
+             * @example 604800
+             */
+            refreshExpiresIn: number;
+        };
+        RefreshTokenRequest: {
+            /** @description Refresh token from login or prior refresh response */
+            refreshToken: string;
         };
         ChangePasswordRequest: {
             /** Format: password */
@@ -756,13 +1251,13 @@ export interface components {
             id: string;
             /** @description Ingredient name (find-or-create on write) */
             ingredientName: string;
-            quantity: string;
+            quantity?: string | null;
             unit?: string | null;
         };
         RecipeIngredientRequest: {
             ingredientName: string;
-            quantity: string;
-            unit?: string;
+            quantity?: string | null;
+            unit?: string | null;
         };
         RecipeStep: {
             /** Format: uuid */
@@ -785,6 +1280,10 @@ export interface components {
             prepTimeMinutes?: number | null;
             cookTimeMinutes?: number | null;
             visibility: components["schemas"]["Visibility"];
+            /** @description Web address, or an `/api/photos/{id}` path on this API */
+            imageUrl?: string | null;
+            /** @description Page the recipe came from */
+            sourceUrl?: string | null;
             categories: components["schemas"]["RecipeCategory"][];
             ingredients: components["schemas"]["RecipeIngredient"][];
             /** @description Ordered by stepNumber ascending */
@@ -797,9 +1296,23 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        /** @description Minimum create payload. Enrich the recipe afterward with PATCH and child-resource endpoints. */
+        /** @description A whole recipe. Only the title is required. When replacing, anything left out is cleared. */
         RecipeCreateRequest: {
             title: string;
+            description?: string | null;
+            servings?: number | null;
+            prepTimeMinutes?: number | null;
+            cookTimeMinutes?: number | null;
+            /** @description Defaults to `PRIVATE` when omitted */
+            visibility?: components["schemas"]["Visibility"];
+            /** @description Web address, or a path returned by `POST /api/photos` */
+            imageUrl?: string | null;
+            /** @description Page the recipe came from */
+            sourceUrl?: string | null;
+            categories?: components["schemas"]["RecipeCategory"][];
+            ingredients?: components["schemas"]["RecipeIngredientRequest"][];
+            /** @description Instructions in order */
+            steps?: string[];
         };
         /** @description Partial update of recipe metadata only. Use child endpoints for ingredients, steps, and categories. */
         RecipeUpdateRequest: {
@@ -993,6 +1506,58 @@ export interface components {
         ApiResponseUserPage: components["schemas"]["ApiResponse"] & {
             data?: components["schemas"]["PageResponseUser"];
         };
+        RecipeImportRequest: {
+            url: string;
+        };
+        /** @description What the page says, for the user to check. Nothing is saved. */
+        RecipeImport: {
+            title: string;
+            description?: string | null;
+            servings?: number | null;
+            prepTimeMinutes?: number | null;
+            cookTimeMinutes?: number | null;
+            /** @description Photo on the page */
+            imageUrl?: string | null;
+            sourceUrl: string;
+            categories: components["schemas"]["RecipeCategory"][];
+            /** @description Lines as written, e.g. `2 cups flour` */
+            ingredients: string[];
+            steps: string[];
+        };
+        Photo: {
+            /** @description Path on this API, to store as an item's image */
+            url: string;
+        };
+        ApiResponseRecipeImport: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["RecipeImport"];
+        };
+        /** @description A book found by name, for the user to pick and check. Nothing is saved. */
+        BookMatch: {
+            title: string;
+            subtitle?: string | null;
+            author?: string | null;
+            coverImage?: string | null;
+            genre: components["schemas"]["BookGenre"];
+            firstPublishYear?: number | null;
+        };
+        /** @description A game found by name, for the user to pick and check. Nothing is saved. */
+        GameMatch: {
+            title: string;
+            /** Format: date */
+            releaseDate?: string | null;
+            coverImage?: string | null;
+            genre: components["schemas"]["GameGenre"];
+            platforms: components["schemas"]["Platform"][];
+        };
+        ApiResponseBookMatchList: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["BookMatch"][];
+        };
+        ApiResponseGameMatchList: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["GameMatch"][];
+        };
+        ApiResponsePhoto: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Photo"];
+        };
     };
     responses: {
         /** @description Bad request */
@@ -1071,6 +1636,438 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listGoals: {
+        parameters: {
+            query: {
+                year: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Goals, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGoalList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    createGoals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalsCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created goals */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGoalList"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    shuffleGoals: {
+        parameters: {
+            query: {
+                year: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Goals, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGoalList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    replaceGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGoal"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listColognes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All colognes visible to the caller, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseCologneList"];
+                };
+            };
+        };
+    };
+    createCologne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CologneRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseCologne"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    replaceCologne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CologneRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseCologne"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteCologne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All people visible to the caller, by name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponsePersonList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    createPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponsePerson"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    replacePerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponsePerson"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deletePerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listContacts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All contacts visible to the caller, by name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseContactList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    createContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseContact"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    replaceContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseContact"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     login: {
         parameters: {
             query?: never;
@@ -1085,6 +2082,40 @@ export interface operations {
         };
         responses: {
             /** @description Authentication successful */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Too many login attempts */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Token refresh successful */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1184,6 +2215,28 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
+    getCurrentUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current user profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseUser"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getUserById: {
         parameters: {
             query?: never;
@@ -1205,6 +2258,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponseUser"];
                 };
             };
+            400: components["responses"]["ValidationError"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
@@ -1645,6 +2699,37 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    replaceRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseRecipe"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     deleteRecipe: {
         parameters: {
             query?: never;
@@ -1697,6 +2782,130 @@ export interface operations {
             400: components["responses"]["ValidationError"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    importRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Recipe found on the page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseRecipeImport"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    lookupBooks: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Up to 8 matches */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseBookMatchList"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    lookupGames: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Up to 8 matches */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGameMatchList"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    uploadPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+            };
+        };
+        responses: {
+            /** @description Photo saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponsePhoto"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    getPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
             404: components["responses"]["NotFound"];
         };
     };

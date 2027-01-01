@@ -1,5 +1,6 @@
 import type {
   BookGenre,
+  ContactCategory,
   GameGenre,
   GameStatus,
   Platform,
@@ -9,6 +10,7 @@ import type {
   ReadingStatus,
   RecipeCategory,
   Role,
+  Season,
   TaskStatus,
   Visibility,
 } from "@/shared/api/types";
@@ -103,12 +105,25 @@ export const PROJECT_CATEGORY_OPTIONS: ProjectCategory[] = [
   "OTHER",
 ];
 export const TASK_STATUS_OPTIONS: TaskStatus[] = ["TODO", "IN_PROGRESS", "REVIEW", "DONE"];
+export const CONTACT_CATEGORY_OPTIONS: ContactCategory[] = [
+  "DOCTOR",
+  "DENTIST",
+  "PHARMACY",
+  "SCHOOL",
+  "CHILDCARE",
+  "EMERGENCY",
+  "HOME_SERVICE",
+  "OTHER",
+];
+export const SEASON_OPTIONS: Season[] = ["SPRING", "SUMMER", "FALL", "WINTER"];
 export const ROLE_OPTIONS: Role[] = ["OWNER", "MEMBER", "GUEST"];
 
 export function formatEnumLabel(value: string) {
   return value
     .split("_")
-    .map((part) => part.charAt(0) + part.slice(1).toLowerCase())
+    .map((part) =>
+      /^(PC|PS\d|RPG|MMO|FPS)$/.test(part) ? part : part.charAt(0) + part.slice(1).toLowerCase(),
+    )
     .join(" ");
 }
 

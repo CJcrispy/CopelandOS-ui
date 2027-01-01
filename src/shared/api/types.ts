@@ -14,6 +14,7 @@ export type ProjectStatus = Schemas["ProjectStatus"];
 export type ProjectPriority = Schemas["ProjectPriority"];
 export type ProjectCategory = Schemas["ProjectCategory"];
 export type TaskStatus = Schemas["TaskStatus"];
+export type ContactCategory = Schemas["ContactCategory"];
 
 export type LoginRequest = Schemas["LoginRequest"];
 export type LoginResponse = Schemas["LoginResponse"];
@@ -30,21 +31,28 @@ export type UserUpdateRequest = Schemas["UserUpdateRequest"];
 export type Book = Schemas["Book"];
 export type BookCreateRequest = Schemas["BookCreateRequest"];
 export type BookUpdateRequest = Schemas["BookUpdateRequest"];
+export type BookMatch = Schemas["BookMatch"];
 
 export type Game = Schemas["Game"];
 export type GameCreateRequest = Schemas["GameCreateRequest"];
 export type GameUpdateRequest = Schemas["GameUpdateRequest"];
+export type GameMatch = Schemas["GameMatch"];
 
 export type Recipe = Schemas["Recipe"];
 export type RecipeCreateRequest = Schemas["RecipeCreateRequest"];
-export type RecipeUpdateRequest = Schemas["RecipeUpdateRequest"];
 export type RecipeIngredient = Schemas["RecipeIngredient"];
 export type RecipeIngredientRequest = Schemas["RecipeIngredientRequest"];
-export type RecipeIngredientUpdateRequest = Schemas["RecipeIngredientUpdateRequest"];
-export type RecipeStep = Schemas["RecipeStep"];
-export type RecipeStepRequest = Schemas["RecipeStepRequest"];
-export type RecipeStepUpdateRequest = Schemas["RecipeStepUpdateRequest"];
-export type RecipeCategoryAddRequest = Schemas["RecipeCategoryAddRequest"];
+export type RecipeImport = Schemas["RecipeImport"];
+
+export type Photo = Schemas["Photo"];
+
+export type Season = Schemas["Season"];
+export type Cologne = Schemas["Cologne"];
+export type CologneRequest = Schemas["CologneRequest"];
+
+export type Goal = Schemas["Goal"];
+export type GoalsCreateRequest = Schemas["GoalsCreateRequest"];
+export type GoalUpdateRequest = Schemas["GoalUpdateRequest"];
 
 export type Project = Schemas["Project"];
 export type ProjectCreateRequest = Schemas["ProjectCreateRequest"];
@@ -54,6 +62,11 @@ export type ProjectTaskCreateRequest = Schemas["ProjectTaskCreateRequest"];
 export type ProjectTaskUpdateRequest = Schemas["ProjectTaskUpdateRequest"];
 export type ProjectLabel = Schemas["ProjectLabel"];
 export type ProjectLabelCreateRequest = Schemas["ProjectLabelCreateRequest"];
+
+export type Person = Schemas["Person"];
+export type PersonRequest = Schemas["PersonRequest"];
+export type Contact = Schemas["Contact"];
+export type ContactRequest = Schemas["ContactRequest"];
 
 export interface PageResponse<T> {
   content: T[];

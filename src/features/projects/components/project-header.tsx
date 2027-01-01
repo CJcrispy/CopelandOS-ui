@@ -6,10 +6,12 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PriorityBadge, StatusBadge } from "@/features/projects/components/priority-badge";
 import { ProgressIndicator } from "@/features/projects/components/progress-indicator";
-import { getTaskProgress } from "@/features/projects/lib/project-utils";
+import { formatProjectDate, getTaskProgress } from "@/features/projects/lib/project-utils";
 import { formatEnumLabel } from "@/shared/api/enums";
 import type { Project, ProjectTask } from "@/shared/api/types";
+import { ShareButton } from "@/shared/components/share-button";
 import { ROUTES } from "@/shared/constants/routes";
+import { shareLines, shareSection } from "@/shared/lib/share-text";
 import { cn } from "@/lib/utils";
 
 interface ProjectHeaderProps {
@@ -18,26 +20,33 @@ interface ProjectHeaderProps {
   onToggleFavorite?: (projectId: string) => void;
 }
 
-function formatDate(value?: string | null) {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
 export function ProjectHeader({ project, tasks, onToggleFavorite }: ProjectHeaderProps) {
   const progress = getTaskProgress(tasks);
 
   return (
     <div className="space-y-4 border-b border-border/60 pb-6">
-      <Button variant="ghost" size="sm" className="-ml-2 w-fit" render={<Link href={ROUTES.projects.root} />}>
-        <ArrowLeft className="size-4" />
-        Back to Projects
-      </Button>
+      <div className="flex items-center justify-between gap-4">
+        <Button variant="ghost" size="sm" className="-ml-2 w-fit" render={<Link href={ROUTES.projects.root} />}>
+          <ArrowLeft className="size-4" />
+          Back to Projects
+        </Button>
+        <ShareButton
+          size="sm"
+          content={{
+            title: project.title,
+            text: shareLines(
+              project.title,
+              project.description,
+              `Status: ${formatEnumLabel(project.status)}`,
+              project.dueDate && `Due: ${formatProjectDate(project.dueDate)}`,
+              shareSection(
+                "Tasks",
+                tasks.map((task) => `${task.status === "DONE" ? "[x]" : "[ ]"} ${task.title}`),
+              ),
+            ),
+          }}
+        />
+      </div>
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-3">
@@ -85,11 +94,11 @@ export function ProjectHeader({ project, tasks, onToggleFavorite }: ProjectHeade
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
               <p className="text-xs text-muted-foreground">Start</p>
-              <p className="font-medium">{formatDate(project.startDate)}</p>
+              <p className="font-medium">{formatProjectDate(project.startDate) ?? "—"}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Due</p>
-              <p className="font-medium">{formatDate(project.dueDate)}</p>
+              <p className="font-medium">{formatProjectDate(project.dueDate) ?? "—"}</p>
             </div>
             <div className="col-span-2">
               <p className="text-xs text-muted-foreground">Owner</p>

@@ -18,7 +18,7 @@ export default function SettingsPage() {
           <CardHeader>
             <CardTitle className="text-base">Appearance</CardTitle>
             <CardDescription>
-              Choose your color mode and accent theme. Changes apply instantly.
+              Choose your color mode and theme. They color the whole app, right away.
             </CardDescription>
           </CardHeader>
           <CardContent>

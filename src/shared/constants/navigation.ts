@@ -6,6 +6,7 @@ export const COLLECTION_NAV_ITEMS = [
   { title: "Books", href: ROUTES.collections.books, icon: "BookOpen" },
   { title: "Games", href: ROUTES.collections.games, icon: "Gamepad2" },
   { title: "Cookbook", href: ROUTES.collections.recipes, icon: "ChefHat" },
+  { title: "Cologne", href: ROUTES.collections.colognes, icon: "SprayCan" },
   {
     title: "Projects",
     href: ROUTES.projects.root,
@@ -24,12 +25,21 @@ export const PUBLIC_NAV_ITEMS = [
 ] as const;
 
 export const AUTH_NAV_ITEMS = [
-  { title: "Dashboard", href: ROUTES.dashboard, icon: "LayoutDashboard" },
+  { title: "Home", href: ROUTES.dashboard, icon: "Home" },
+  { title: "Household", href: ROUTES.household, icon: "HeartHandshake" },
   { title: "Projects", href: ROUTES.projects.root, icon: "FolderKanban" },
-  { title: "Collections", href: ROUTES.collections.root, icon: "Library" },
+  ...PUBLIC_COLLECTION_NAV_ITEMS,
+  { title: "Goals", href: ROUTES.goals, icon: "Target" },
   { title: "Calendar", href: ROUTES.calendar, icon: "Calendar" },
-  { title: "Profile", href: ROUTES.profile, icon: "User" },
-  { title: "Settings", href: ROUTES.settings, icon: "Settings" },
+] as const;
+
+/** The phone tab bar. Everything else is in the drawer behind the avatar. */
+export const MOBILE_TAB_ITEMS = [
+  { title: "Home", href: ROUTES.dashboard, icon: "Home" },
+  { title: "Collections", href: ROUTES.collections.root, icon: "Library" },
+  { title: "Goals", href: ROUTES.goals, icon: "Target" },
+  { title: "Household", href: ROUTES.household, icon: "HeartHandshake" },
+  { title: "Calendar", href: ROUTES.calendar, icon: "Calendar" },
 ] as const;
 
 export const OWNER_NAV_ITEMS = [

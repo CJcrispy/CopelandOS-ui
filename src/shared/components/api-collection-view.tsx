@@ -32,6 +32,8 @@ interface ApiCollectionViewProps {
   filters?: FilterOption[];
   filterValue?: string;
   onFilterChange?: (value: string) => void;
+  /** Use instead of `filters` when one row of buttons is not enough. */
+  filterControls?: React.ReactNode;
   pageIndex: number;
   onPageChange: (page: number) => void;
   getHref: (id: string) => string;
@@ -40,6 +42,10 @@ interface ApiCollectionViewProps {
   emptyDescription: string;
   aspect?: "portrait" | "landscape";
   onCreateClick?: () => void;
+  /** Extra controls next to "Add new". */
+  actions?: React.ReactNode;
+  /** Shown instead of the card grid when there are items. */
+  children?: React.ReactNode;
 }
 
 export function ApiCollectionView({
@@ -55,6 +61,7 @@ export function ApiCollectionView({
   filters = [],
   filterValue = "",
   onFilterChange,
+  filterControls,
   pageIndex,
   onPageChange,
   getHref,
@@ -63,6 +70,8 @@ export function ApiCollectionView({
   emptyDescription,
   aspect = "portrait",
   onCreateClick,
+  actions,
+  children,
 }: ApiCollectionViewProps) {
   const { isAuthenticated } = useAuth();
   const EmptyIcon = getNavIcon(emptyIconName) as LucideIcon;
@@ -76,12 +85,15 @@ export function ApiCollectionView({
           title={title}
           description={description}
           actions={
-            isAuthenticated && onCreateClick ? (
-              <Button type="button" onClick={onCreateClick}>
-                <Plus className="size-4" />
-                Add new
-              </Button>
-            ) : undefined
+            <>
+              {actions}
+              {isAuthenticated && onCreateClick ? (
+                <Button type="button" onClick={onCreateClick}>
+                  <Plus className="size-4" />
+                  Add new
+                </Button>
+              ) : null}
+            </>
           }
         />
       </FadeIn>
@@ -96,6 +108,7 @@ export function ApiCollectionView({
         {filters.length > 0 && onFilterChange ? (
           <FilterBar options={filters} value={filterValue} onChange={onFilterChange} />
         ) : null}
+        {filterControls}
       </div>
 
       {isLoading ? (
@@ -108,17 +121,19 @@ export function ApiCollectionView({
         </div>
       ) : items.length > 0 ? (
         <>
-          <CardGrid columns="3">
-            {items.map((item, index) => (
-              <FadeIn key={item.id} delay={index * 0.04}>
-                <CollectionCard
-                  item={item}
-                  href={getHref(item.id)}
-                  aspect={aspect}
-                />
-              </FadeIn>
-            ))}
-          </CardGrid>
+          {children ?? (
+            <CardGrid columns="3">
+              {items.map((item, index) => (
+                <FadeIn key={item.id} delay={index * 0.04}>
+                  <CollectionCard
+                    item={item}
+                    href={getHref(item.id)}
+                    aspect={aspect}
+                  />
+                </FadeIn>
+              ))}
+            </CardGrid>
+          )}
           <Pagination
             page={pageIndex + 1}
             totalPages={totalPages}

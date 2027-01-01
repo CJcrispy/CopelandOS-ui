@@ -37,11 +37,11 @@ export function ThemeSelector({ className }: { className?: string }) {
       </div>
 
       <div className="space-y-3">
-        <Label>Accent color</Label>
+        <Label>Theme</Label>
         <div
           className="grid grid-cols-2 gap-2 sm:grid-cols-3"
           role="group"
-          aria-label="Accent color"
+          aria-label="Theme"
         >
           {ACCENT_THEMES.map((item) => (
             <button

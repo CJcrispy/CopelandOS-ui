@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -54,17 +55,19 @@ export function UserMenu({ className, showName = false }: UserMenuProps) {
         }
       />
       <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel className="font-normal">
-          <div className="flex items-center gap-3">
-            <UserAvatar user={user} className="size-10" />
-            <div className="min-w-0 space-y-1">
-              <p className="truncate text-sm font-medium">{user.displayName}</p>
-              <Badge variant="secondary" className="text-[10px] uppercase">
-                {getPrimaryRole(user) ?? "MEMBER"}
-              </Badge>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="font-normal">
+            <div className="flex items-center gap-3">
+              <UserAvatar user={user} className="size-10" />
+              <div className="min-w-0 space-y-1">
+                <p className="truncate text-sm font-medium">{user.displayName}</p>
+                <Badge variant="secondary" className="text-[10px] uppercase">
+                  {getPrimaryRole(user) ?? "MEMBER"}
+                </Badge>
+              </div>
             </div>
-          </div>
-        </DropdownMenuLabel>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => router.push(ROUTES.profile)}>
           <User className="size-4" />

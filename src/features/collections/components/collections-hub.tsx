@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, ChefHat, Gamepad2 } from "lucide-react";
+import { BookOpen, ChefHat, Gamepad2, SprayCan } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useBooks } from "@/shared/api/hooks/use-books";
+import { useColognes } from "@/shared/api/hooks/use-colognes";
 import { useGames } from "@/shared/api/hooks/use-games";
 import { useRecipes } from "@/shared/api/hooks/use-recipes";
 import { getApiErrorMessage } from "@/shared/api/errors";
@@ -33,6 +34,12 @@ const COLLECTIONS = [
     href: ROUTES.collections.recipes,
     icon: ChefHat,
   },
+  {
+    title: "Cologne",
+    description: "Every bottle, what it smells like, and how much is left.",
+    href: ROUTES.collections.colognes,
+    icon: SprayCan,
+  },
 ] as const;
 
 function formatCount(total: number | undefined, singular: string, plural: string) {
@@ -47,21 +54,24 @@ export function CollectionsHub() {
   const games = useGames({ page: 0, size: 1, sort: ["createdAt,desc"] });
   const recipes = useRecipes({ page: 0, size: 1, sort: ["createdAt,desc"] });
 
+  const colognes = useColognes();
+
   const counts = [
     formatCount(books.data?.page.totalElements, "title", "titles"),
     formatCount(games.data?.page.totalElements, "title", "titles"),
     formatCount(recipes.data?.page.totalElements, "recipe", "recipes"),
+    formatCount(colognes.data?.length, "bottle", "bottles"),
   ];
 
-  const isLoading = books.isLoading || games.isLoading || recipes.isLoading;
-  const error = books.error ?? games.error ?? recipes.error;
+  const isLoading = books.isLoading || games.isLoading || recipes.isLoading || colognes.isLoading;
+  const error = books.error ?? games.error ?? recipes.error ?? colognes.error;
 
   return (
     <PageContainer className="py-8 md:py-12">
       <FadeIn>
         <PageHeader
           title="Collections"
-          description="Browse the family's shared books, games, and recipes. No account required."
+          description="Browse the family's shared books, games, recipes, and colognes. No account required."
         />
       </FadeIn>
 
@@ -71,7 +81,7 @@ export function CollectionsHub() {
         </div>
       ) : null}
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {COLLECTIONS.map((collection, index) => (
           <FadeIn key={collection.title} delay={index * 0.08}>
             <Link href={collection.href} className="group block h-full">

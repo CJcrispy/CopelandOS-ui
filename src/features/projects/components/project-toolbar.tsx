@@ -31,7 +31,7 @@ export function ProjectToolbar({
       <div className="space-y-4 border-b border-border/60 pb-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-1">
-            <h2 className="text-xl font-semibold tracking-tight">Projects</h2>
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Projects</h1>
             <p className="text-sm text-muted-foreground">
               Plan, track, and organize personal projects across your workspace.
             </p>

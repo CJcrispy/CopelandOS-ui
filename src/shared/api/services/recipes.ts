@@ -3,16 +3,8 @@ import type {
   ListRecipesParams,
   PageResponse,
   Recipe,
-  RecipeCategory,
-  RecipeCategoryAddRequest,
   RecipeCreateRequest,
-  RecipeIngredient,
-  RecipeIngredientRequest,
-  RecipeIngredientUpdateRequest,
-  RecipeStep,
-  RecipeStepRequest,
-  RecipeStepUpdateRequest,
-  RecipeUpdateRequest,
+  RecipeImport,
 } from "@/shared/api/types";
 
 export const recipesApi = {
@@ -39,83 +31,21 @@ export const recipesApi = {
     });
   },
 
-  update(id: string, body: RecipeUpdateRequest) {
+  /** Full replacement: anything left out is cleared. */
+  replace(id: string, body: RecipeCreateRequest) {
     return apiRequest<Recipe>({
-      method: "PATCH",
+      method: "PUT",
       url: `/recipes/${id}`,
       data: body,
     });
   },
 
-  remove(id: string) {
-    return apiRequest<void>({
-      method: "DELETE",
-      url: `/recipes/${id}`,
-    });
-  },
-
-  addIngredient(recipeId: string, body: RecipeIngredientRequest) {
-    return apiRequest<RecipeIngredient>({
+  /** Reads a recipe from a web page. Nothing is saved. */
+  import(url: string) {
+    return apiRequest<RecipeImport>({
       method: "POST",
-      url: `/recipes/${recipeId}/ingredients`,
-      data: body,
-    });
-  },
-
-  updateIngredient(
-    recipeId: string,
-    ingredientId: string,
-    body: RecipeIngredientUpdateRequest,
-  ) {
-    return apiRequest<RecipeIngredient>({
-      method: "PATCH",
-      url: `/recipes/${recipeId}/ingredients/${ingredientId}`,
-      data: body,
-    });
-  },
-
-  removeIngredient(recipeId: string, ingredientId: string) {
-    return apiRequest<void>({
-      method: "DELETE",
-      url: `/recipes/${recipeId}/ingredients/${ingredientId}`,
-    });
-  },
-
-  addStep(recipeId: string, body: RecipeStepRequest) {
-    return apiRequest<RecipeStep>({
-      method: "POST",
-      url: `/recipes/${recipeId}/steps`,
-      data: body,
-    });
-  },
-
-  updateStep(recipeId: string, stepId: string, body: RecipeStepUpdateRequest) {
-    return apiRequest<RecipeStep>({
-      method: "PATCH",
-      url: `/recipes/${recipeId}/steps/${stepId}`,
-      data: body,
-    });
-  },
-
-  removeStep(recipeId: string, stepId: string) {
-    return apiRequest<void>({
-      method: "DELETE",
-      url: `/recipes/${recipeId}/steps/${stepId}`,
-    });
-  },
-
-  addCategory(recipeId: string, body: RecipeCategoryAddRequest) {
-    return apiRequest<Recipe>({
-      method: "POST",
-      url: `/recipes/${recipeId}/categories`,
-      data: body,
-    });
-  },
-
-  removeCategory(recipeId: string, category: RecipeCategory) {
-    return apiRequest<Recipe>({
-      method: "DELETE",
-      url: `/recipes/${recipeId}/categories/${category}`,
+      url: "/recipes/import",
+      data: { url },
     });
   },
 };

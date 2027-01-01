@@ -7,19 +7,13 @@ import { motion } from "framer-motion";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { PriorityBadge } from "@/features/projects/components/priority-badge";
+import { formatProjectDate } from "@/features/projects/lib/project-utils";
 import type { ProjectTask } from "@/shared/api/types";
 import { cn } from "@/lib/utils";
 
 interface TaskCardProps {
   task: ProjectTask;
   isDragging?: boolean;
-}
-
-function formatDueDate(value?: string | null) {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
 export function TaskCard({ task, isDragging }: TaskCardProps) {
@@ -33,7 +27,7 @@ export function TaskCard({ task, isDragging }: TaskCardProps) {
     transform: CSS.Translate.toString(transform),
   };
 
-  const dueDate = formatDueDate(task.dueDate);
+  const dueDate = formatProjectDate(task.dueDate, { month: "short", day: "numeric" });
 
   return (
     <motion.div
@@ -68,7 +62,7 @@ export function TaskCard({ task, isDragging }: TaskCardProps) {
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex items-start gap-2">
                 {task.completed ? (
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-400" />
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
                 ) : (
                   <Circle className="mt-0.5 size-4 shrink-0 text-muted-foreground/50" />
                 )}

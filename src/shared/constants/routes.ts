@@ -7,11 +7,15 @@ export const ROUTES = {
     books: "/collections/books",
     games: "/collections/games",
     recipes: "/collections/recipes",
+    colognes: "/collections/colognes",
     book: (id: string) => `/collections/books/${id}`,
     game: (id: string) => `/collections/games/${id}`,
     recipe: (id: string) => `/collections/recipes/${id}`,
+    cologne: (id: string) => `/collections/colognes/${id}`,
   },
   calendar: "/calendar",
+  goals: "/goals",
+  household: "/household",
   projects: {
     root: "/projects",
     detail: (id: string) => `/projects/${id}`,
@@ -37,11 +41,14 @@ export const PUBLIC_ROUTES = [
   ROUTES.collections.books,
   ROUTES.collections.games,
   ROUTES.collections.recipes,
+  ROUTES.collections.colognes,
 ] as const;
 
 export const AUTHENTICATED_ROUTES = [
   ROUTES.dashboard,
   ROUTES.calendar,
+  ROUTES.goals,
+  ROUTES.household,
   ROUTES.projects.root,
   ROUTES.profile,
   ROUTES.settings,

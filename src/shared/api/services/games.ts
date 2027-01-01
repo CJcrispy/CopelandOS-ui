@@ -1,6 +1,7 @@
 import { apiRequest } from "@/shared/api/client";
 import type {
   Game,
+  GameMatch,
   GameCreateRequest,
   GameUpdateRequest,
   ListGamesParams,
@@ -43,6 +44,15 @@ export const gamesApi = {
     return apiRequest<void>({
       method: "DELETE",
       url: `/games/${id}`,
+    });
+  },
+
+  /** Finds games by name to fill in the add form. Nothing is saved. */
+  lookup(q: string) {
+    return apiRequest<GameMatch[]>({
+      method: "GET",
+      url: "/lookup/games",
+      params: { q },
     });
   },
 };

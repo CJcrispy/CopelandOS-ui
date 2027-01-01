@@ -23,7 +23,7 @@ export function ProgressIndicator({
       ) : null}
       <div className="h-1.5 overflow-hidden rounded-full bg-muted/60">
         <div
-          className="h-full rounded-full bg-accent transition-all duration-300"
+          className="h-full rounded-full bg-primary transition-all duration-300"
           style={{ width: `${clamped}%` }}
         />
       </div>

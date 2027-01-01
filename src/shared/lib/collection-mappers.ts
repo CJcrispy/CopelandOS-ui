@@ -14,7 +14,7 @@ export function bookToCollectionItem(book: Book): CollectionItem {
   return {
     id: book.id,
     title: book.title,
-    subtitle: book.author ?? book.subtitle ?? undefined,
+    subtitle: book.author || book.subtitle || undefined,
     imageUrl: book.coverImage ?? undefined,
     badge: formatEnumLabel(book.readingStatus),
     meta: formatEnumLabel(book.genre),

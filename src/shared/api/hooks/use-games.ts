@@ -43,3 +43,7 @@ export function useUpdateGame(id: string) {
     },
   });
 }
+
+export function useLookupGames() {
+  return useMutation({ mutationFn: (q: string) => gamesApi.lookup(q) });
+}
