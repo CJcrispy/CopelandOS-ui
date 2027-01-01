@@ -14,6 +14,7 @@ export const ROUTES = {
     cologne: (id: string) => `/collections/colognes/${id}`,
   },
   calendar: "/calendar",
+  goals: "/goals",
   household: "/household",
   projects: {
     root: "/projects",
@@ -46,6 +47,7 @@ export const PUBLIC_ROUTES = [
 export const AUTHENTICATED_ROUTES = [
   ROUTES.dashboard,
   ROUTES.calendar,
+  ROUTES.goals,
   ROUTES.household,
   ROUTES.projects.root,
   ROUTES.profile,

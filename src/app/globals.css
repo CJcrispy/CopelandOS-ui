@@ -221,8 +221,71 @@
   }
 }
 
-/* Optional accents. The default, "hearth", is the base palette above. */
+/* The other themes. "hearth", the default, is the base palette above. Each one is a hue that
+   colors the whole app, plus its own primary color. */
+[data-accent]:not([data-accent="hearth"]) {
+  --background: oklch(0.945 0.025 var(--hue));
+  --surface: oklch(0.985 0.01 var(--hue));
+  --foreground: oklch(0.25 0.045 var(--hue));
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface);
+  --popover-foreground: var(--foreground);
+  --secondary: oklch(0.905 0.038 var(--hue));
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.915 0.03 var(--hue));
+  --muted-foreground: oklch(0.45 0.045 var(--hue));
+  --accent: oklch(0.88 0.05 var(--hue));
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.85 0.038 var(--hue));
+  --input: oklch(0.8 0.045 var(--hue));
+  --chart-1: var(--primary);
+  --sidebar: oklch(0.28 0.07 var(--hue));
+  --sidebar-foreground: oklch(0.94 0.02 var(--hue));
+  --sidebar-accent: oklch(0.37 0.08 var(--hue));
+  --sidebar-accent-foreground: oklch(0.98 0.01 var(--hue));
+  --sidebar-border: oklch(0.37 0.08 var(--hue));
+  --sidebar-ring: oklch(0.75 0.11 var(--hue));
+  --page-glow:
+    radial-gradient(70% 50% at 100% 0%, oklch(0.88 0.07 var(--hue) / 70%), transparent),
+    radial-gradient(50% 50% at 0% 100%, oklch(0.9 0.05 var(--hue) / 60%), transparent);
+  --scene-sky-top: oklch(0.72 0.1 var(--hue));
+  --scene-sky-bottom: oklch(0.9 0.06 var(--hue));
+  --scene-orb: oklch(0.97 0.03 var(--hue));
+  --scene-hill-1: oklch(0.65 0.11 var(--hue));
+  --scene-hill-2: oklch(0.47 0.11 var(--hue));
+  --scene-hill-3: oklch(0.29 0.07 var(--hue));
+}
+.dark[data-accent]:not([data-accent="hearth"]) {
+  --background: oklch(0.19 0.032 var(--hue));
+  --surface: oklch(0.24 0.04 var(--hue));
+  --foreground: oklch(0.95 0.015 var(--hue));
+  --card: oklch(0.6 0.09 var(--hue) / 17%);
+  --popover: oklch(0.27 0.045 var(--hue));
+  --secondary: oklch(0.75 0.07 var(--hue) / 18%);
+  --muted: oklch(0.75 0.07 var(--hue) / 14%);
+  --muted-foreground: oklch(0.77 0.035 var(--hue));
+  --accent: oklch(0.75 0.08 var(--hue) / 22%);
+  --border: oklch(0.88 0.06 var(--hue) / 16%);
+  --input: oklch(0.88 0.06 var(--hue) / 22%);
+  --sidebar: oklch(0.34 0.06 var(--hue) / 85%);
+  --sidebar-foreground: oklch(0.91 0.02 var(--hue));
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.75 0.07 var(--hue) / 18%);
+  --sidebar-border: oklch(0.88 0.06 var(--hue) / 16%);
+  --page-glow:
+    radial-gradient(70% 70% at 90% 100%, oklch(0.4 0.1 var(--hue) / 75%), transparent),
+    radial-gradient(60% 55% at 0% 0%, oklch(0.33 0.06 var(--hue) / 70%), transparent);
+  --scene-sky-top: oklch(0.25 0.05 var(--hue));
+  --scene-sky-bottom: oklch(0.5 0.09 var(--hue));
+  --scene-orb: oklch(0.95 0.04 var(--hue));
+  --scene-hill-1: oklch(0.4 0.08 var(--hue));
+  --scene-hill-2: oklch(0.3 0.065 var(--hue));
+  --scene-hill-3: oklch(0.2 0.045 var(--hue));
+}
+
 [data-accent="blue"] {
+  --hue: 250;
   --primary: oklch(0.52 0.13 250);
   --primary-foreground: oklch(0.99 0 0);
   --ring: oklch(0.58 0.11 250);
@@ -236,6 +299,7 @@
 }
 
 [data-accent="green"] {
+  --hue: 160;
   --primary: oklch(0.5 0.13 160);
   --primary-foreground: oklch(0.99 0 0);
   --ring: oklch(0.56 0.11 160);
@@ -249,6 +313,7 @@
 }
 
 [data-accent="purple"] {
+  --hue: 300;
   --primary: oklch(0.5 0.17 300);
   --primary-foreground: oklch(0.99 0 0);
   --ring: oklch(0.58 0.14 300);
@@ -262,10 +327,11 @@
 }
 
 [data-accent="orange"] {
-  --primary: oklch(0.6 0.15 55);
+  --hue: 55;
+  --primary: oklch(0.56 0.14 55);
   --primary-foreground: oklch(0.99 0 0);
   --ring: oklch(0.64 0.13 55);
-  --sidebar-primary: oklch(0.6 0.15 55);
+  --sidebar-primary: oklch(0.56 0.14 55);
 }
 .dark[data-accent="orange"] {
   --primary: oklch(0.72 0.14 55);
@@ -275,6 +341,7 @@
 }
 
 [data-accent="rose"] {
+  --hue: 12;
   --primary: oklch(0.56 0.17 12);
   --primary-foreground: oklch(0.99 0 0);
   --ring: oklch(0.6 0.14 12);

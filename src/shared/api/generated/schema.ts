@@ -4,6 +4,65 @@
  */
 
 export interface paths {
+    "/api/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the caller's goals for a year */
+        get: operations["listGoals"];
+        put?: never;
+        /**
+         * Add goals
+         * @description Each goal lands on a random empty square of the bingo card, while there are any.
+         */
+        post: operations["createGoals"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/shuffle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Deal a new bingo card
+         * @description Moves every goal to a random square. With more than 24 goals, finished ones always keep a square.
+         */
+        post: operations["shuffleGoals"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rename a goal or mark it done */
+        put: operations["replaceGoal"];
+        post?: never;
+        /** Delete a goal */
+        delete: operations["deleteGoal"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/colognes": {
         parameters: {
             query?: never;
@@ -791,6 +850,29 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Goal: {
+            /** Format: uuid */
+            id: string;
+            year: number;
+            title: string;
+            done: boolean;
+            /** @description Place on the 5x5 card, left to right, top to bottom. 12 is the free middle square. Null when the card was full. */
+            square: number | null;
+        };
+        GoalsCreateRequest: {
+            year: number;
+            titles: string[];
+        };
+        GoalUpdateRequest: {
+            title: string;
+            done: boolean;
+        };
+        ApiResponseGoal: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Goal"];
+        };
+        ApiResponseGoalList: components["schemas"]["ApiResponse"] & {
+            data?: components["schemas"]["Goal"][];
+        };
         /** @enum {string} */
         Season: "SPRING" | "SUMMER" | "FALL" | "WINTER";
         CologneRequest: {
@@ -1554,6 +1636,131 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listGoals: {
+        parameters: {
+            query: {
+                year: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Goals, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGoalList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    createGoals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalsCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created goals */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGoalList"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    shuffleGoals: {
+        parameters: {
+            query: {
+                year: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Goals, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGoalList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    replaceGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGoal"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listColognes: {
         parameters: {
             query?: never;

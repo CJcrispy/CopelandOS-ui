@@ -32,6 +32,8 @@ import type { Contact, ContactCategory, Person } from "@/shared/api/types";
 import { EmptyState } from "@/shared/components/empty-state";
 import { LoadingSpinner } from "@/shared/components/loading-spinner";
 import { PageHeader } from "@/shared/components/page-header";
+import { ShareButton } from "@/shared/components/share-button";
+import { shareLines } from "@/shared/lib/share-text";
 
 const CATEGORY_ICONS: Record<ContactCategory, LucideIcon> = {
   DOCTOR: Stethoscope,
@@ -266,6 +268,22 @@ function ContactRow({ contact, onEdit }: { contact: Contact; onEdit?: () => void
           <p className="text-muted-foreground whitespace-pre-line">{contact.notes}</p>
         ) : null}
       </div>
+      <ShareButton
+        iconOnly
+        variant="ghost"
+        size="icon-lg"
+        content={{
+          title: contact.name,
+          // Notes stay out: they can hold things meant for the family only.
+          text: shareLines(
+            contact.name,
+            contact.organization,
+            contact.phone,
+            contact.email,
+            contact.address,
+          ),
+        }}
+      />
       {onEdit ? (
         <Button
           variant="ghost"

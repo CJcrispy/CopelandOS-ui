@@ -53,6 +53,7 @@ src/
 - `npm run dev` — Start development server
 - `npm run build` — Production build
 - `npm run lint` — Run ESLint
+- `npm test` — Run the unit tests
 - `npm run format` — Format with Prettier
 
 ## Environment

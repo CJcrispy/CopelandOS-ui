@@ -15,6 +15,7 @@ import { FadeIn } from "@/shared/components/motion";
 import { PageContainer } from "@/shared/components/page-container";
 import { LoadingSpinner } from "@/shared/components/loading-spinner";
 import { ROUTES } from "@/shared/constants/routes";
+import { shareLines } from "@/shared/lib/share-text";
 
 interface BookDetailViewProps {
   bookId: string;
@@ -66,6 +67,12 @@ export function BookDetailView({ bookId }: BookDetailViewProps) {
                 formatEnumLabel(book.readingStatus),
                 formatEnumLabel(book.visibility),
               ]}
+              shareText={shareLines(
+                book.title,
+                book.subtitle,
+                book.author && `by ${book.author}`,
+                formatEnumLabel(book.genre),
+              )}
               onEdit={
                 hasRole("OWNER") || user?.id === book.ownerId
                   ? () => setIsEditing(true)

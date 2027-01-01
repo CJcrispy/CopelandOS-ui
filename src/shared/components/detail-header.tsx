@@ -4,6 +4,7 @@ import { Pencil, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ShareButton } from "@/shared/components/share-button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/features/auth/context/auth-context";
 
@@ -11,6 +12,8 @@ interface DetailHeaderProps {
   title: string;
   subtitle?: string;
   badges?: string[];
+  /** What someone without a login gets when this is shared. */
+  shareText: string;
   onEdit?: () => void;
   onDelete?: () => void;
   className?: string;
@@ -20,6 +23,7 @@ export function DetailHeader({
   title,
   subtitle,
   badges = [],
+  shareText,
   onEdit,
   onDelete,
   className,
@@ -42,28 +46,39 @@ export function DetailHeader({
           ) : null}
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
           {subtitle ? (
-            <p className="max-w-2xl text-lg text-muted-foreground text-pretty">{subtitle}</p>
+            <p className="text-muted-foreground max-w-2xl text-lg text-pretty">
+              {subtitle}
+            </p>
           ) : null}
         </div>
 
-        {canEdit ? (
-          <div className="flex shrink-0 gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={onEdit} disabled={!onEdit}>
-              <Pencil className="size-4" />
-              Edit
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              onClick={onDelete}
-              disabled={!onDelete}
-            >
-              <Trash2 className="size-4" />
-              Delete
-            </Button>
-          </div>
-        ) : null}
+        <div className="flex shrink-0 gap-2">
+          <ShareButton size="sm" content={{ title, text: shareText }} />
+          {canEdit ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onEdit}
+                disabled={!onEdit}
+              >
+                <Pencil className="size-4" />
+                Edit
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                onClick={onDelete}
+                disabled={!onDelete}
+              >
+                <Trash2 className="size-4" />
+                Delete
+              </Button>
+            </>
+          ) : null}
+        </div>
       </div>
     </header>
   );

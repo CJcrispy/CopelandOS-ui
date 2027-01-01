@@ -15,6 +15,7 @@ import { FadeIn } from "@/shared/components/motion";
 import { PageContainer } from "@/shared/components/page-container";
 import { LoadingSpinner } from "@/shared/components/loading-spinner";
 import { ROUTES } from "@/shared/constants/routes";
+import { shareLines } from "@/shared/lib/share-text";
 
 interface GameDetailViewProps {
   gameId: string;
@@ -66,6 +67,11 @@ export function GameDetailView({ gameId }: GameDetailViewProps) {
                 formatEnumLabel(game.gameStatus),
                 formatEnumLabel(game.visibility),
               ]}
+              shareText={shareLines(
+                game.title,
+                `${formatEnumLabel(game.platform)} · ${formatEnumLabel(game.genre)}`,
+                game.releaseDate && `Released ${game.releaseDate}`,
+              )}
               onEdit={
                 hasRole("OWNER") || user?.id === game.ownerId
                   ? () => setIsEditing(true)

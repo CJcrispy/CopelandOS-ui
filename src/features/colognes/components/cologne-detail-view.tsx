@@ -20,7 +20,9 @@ import type { Cologne } from "@/shared/api/types";
 import { LoadingSpinner } from "@/shared/components/loading-spinner";
 import { FadeIn } from "@/shared/components/motion";
 import { PageContainer } from "@/shared/components/page-container";
+import { ShareButton } from "@/shared/components/share-button";
 import { ROUTES } from "@/shared/constants/routes";
+import { shareLines } from "@/shared/lib/share-text";
 import { cn } from "@/lib/utils";
 
 function Rating({ value }: { value: number }) {
@@ -108,12 +110,25 @@ export function CologneDetailView({ cologneId }: { cologneId: string }) {
             <ArrowLeft className="size-4" />
             Back to Cologne
           </Link>
-          {hasRole("OWNER") || user?.id === cologne.ownerId ? (
-            <Button variant="outline" onClick={() => setIsEditing(true)}>
-              <Pencil />
-              Edit
-            </Button>
-          ) : null}
+          <div className="flex gap-2">
+            <ShareButton
+              content={{
+                title: cologne.name,
+                text: shareLines(
+                  cologne.name,
+                  cologne.house && `by ${cologne.house}`,
+                  cologne.rating && `${cologne.rating} out of 5`,
+                  ...facts.map(([label, value]) => `${label}: ${value}`),
+                ),
+              }}
+            />
+            {hasRole("OWNER") || user?.id === cologne.ownerId ? (
+              <Button variant="outline" onClick={() => setIsEditing(true)}>
+                <Pencil />
+                Edit
+              </Button>
+            ) : null}
+          </div>
         </div>
 
         <article

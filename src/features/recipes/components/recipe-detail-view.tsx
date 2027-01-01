@@ -15,7 +15,9 @@ import { useRecipe } from "@/shared/api/hooks/use-recipes";
 import { LoadingSpinner } from "@/shared/components/loading-spinner";
 import { FadeIn } from "@/shared/components/motion";
 import { PageContainer } from "@/shared/components/page-container";
+import { ShareButton } from "@/shared/components/share-button";
 import { ROUTES } from "@/shared/constants/routes";
+import { shareLines, shareSection } from "@/shared/lib/share-text";
 
 interface RecipeDetailViewProps {
   recipeId: string;
@@ -61,12 +63,37 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
             <ArrowLeft className="size-4" />
             Back to Cookbook
           </Link>
-          {hasRole("OWNER") || user?.id === recipe.ownerId ? (
-            <Button variant="outline" onClick={() => setIsEditing(true)}>
-              <Pencil />
-              Edit
-            </Button>
-          ) : null}
+          <div className="flex gap-2">
+            <ShareButton
+              content={{
+                title: recipe.title,
+                text: shareLines(
+                  recipe.title,
+                  recipe.description,
+                  facts.map(([label, value]) => `${label}: ${value}`).join(" · "),
+                  shareSection(
+                    "Ingredients",
+                    recipe.ingredients.map((ingredient) =>
+                      ["-", ingredientAmount(ingredient), ingredient.ingredientName]
+                        .filter(Boolean)
+                        .join(" "),
+                    ),
+                  ),
+                  shareSection(
+                    "Method",
+                    recipe.steps.map((step) => `${step.stepNumber}. ${step.instruction}`),
+                  ),
+                  recipe.sourceUrl && `\nFrom ${recipe.sourceUrl}`,
+                ),
+              }}
+            />
+            {hasRole("OWNER") || user?.id === recipe.ownerId ? (
+              <Button variant="outline" onClick={() => setIsEditing(true)}>
+                <Pencil />
+                Edit
+              </Button>
+            ) : null}
+          </div>
         </div>
 
         {/* A printed page keeps its paper color in dark mode. */}

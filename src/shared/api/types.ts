@@ -50,6 +50,10 @@ export type Season = Schemas["Season"];
 export type Cologne = Schemas["Cologne"];
 export type CologneRequest = Schemas["CologneRequest"];
 
+export type Goal = Schemas["Goal"];
+export type GoalsCreateRequest = Schemas["GoalsCreateRequest"];
+export type GoalUpdateRequest = Schemas["GoalUpdateRequest"];
+
 export type Project = Schemas["Project"];
 export type ProjectCreateRequest = Schemas["ProjectCreateRequest"];
 export type ProjectUpdateRequest = Schemas["ProjectUpdateRequest"];

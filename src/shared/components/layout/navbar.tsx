@@ -8,6 +8,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { MobileDrawer } from "@/shared/components/layout/mobile-nav";
 import { ThemeSelector } from "@/shared/components/theme-selector";
 import { UserMenu } from "@/shared/components/user-menu";
 
@@ -19,13 +20,19 @@ export function Navbar() {
   });
 
   return (
-    <header className="mx-auto flex h-16 w-full max-w-[100rem] shrink-0 items-center gap-1 px-4 md:px-6">
+    <header className="bg-background/90 sticky top-0 z-20 mx-auto flex h-14 w-full max-w-[100rem] shrink-0 items-center gap-2 px-3 backdrop-blur-xl md:static md:h-16 md:gap-1 md:bg-transparent md:px-6 md:backdrop-blur-none">
+      <MobileDrawer />
       <p className="font-heading mr-auto text-lg font-medium">{today}</p>
 
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="ghost" size="icon" aria-label="Theme settings">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hidden md:inline-flex"
+              aria-label="Theme settings"
+            >
               <Palette className="size-4" />
             </Button>
           }
@@ -35,7 +42,7 @@ export function Navbar() {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <UserMenu showName />
+      <UserMenu showName className="hidden md:inline-flex" />
     </header>
   );
 }

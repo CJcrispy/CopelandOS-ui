@@ -29,6 +29,16 @@ export const AUTH_NAV_ITEMS = [
   { title: "Household", href: ROUTES.household, icon: "HeartHandshake" },
   { title: "Projects", href: ROUTES.projects.root, icon: "FolderKanban" },
   ...PUBLIC_COLLECTION_NAV_ITEMS,
+  { title: "Goals", href: ROUTES.goals, icon: "Target" },
+  { title: "Calendar", href: ROUTES.calendar, icon: "Calendar" },
+] as const;
+
+/** The phone tab bar. Everything else is in the drawer behind the avatar. */
+export const MOBILE_TAB_ITEMS = [
+  { title: "Home", href: ROUTES.dashboard, icon: "Home" },
+  { title: "Collections", href: ROUTES.collections.root, icon: "Library" },
+  { title: "Goals", href: ROUTES.goals, icon: "Target" },
+  { title: "Household", href: ROUTES.household, icon: "HeartHandshake" },
   { title: "Calendar", href: ROUTES.calendar, icon: "Calendar" },
 ] as const;
 

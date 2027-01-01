@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 
 import { AppProviders } from "@/providers/app-providers";
-import { APP_NAME } from "@/shared/constants/navigation";
+import { ACCENT_STORAGE_KEY, APP_NAME } from "@/shared/constants/navigation";
 
 import "./globals.css";
 
@@ -21,6 +21,9 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   style: ["normal", "italic"],
 });
+
+// Sets the saved theme before the first paint, so pages don't flash the default one.
+const applySavedTheme = `try{document.documentElement.dataset.accent=JSON.parse(localStorage.getItem("${ACCENT_STORAGE_KEY}")).state.accent}catch{}`;
 
 export const metadata: Metadata = {
   title: {
@@ -43,6 +46,7 @@ export default function RootLayout({
       data-accent="hearth"
     >
       <body className="min-h-screen antialiased">
+        <script dangerouslySetInnerHTML={{ __html: applySavedTheme }} />
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

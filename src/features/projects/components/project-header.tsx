@@ -9,7 +9,9 @@ import { ProgressIndicator } from "@/features/projects/components/progress-indic
 import { formatProjectDate, getTaskProgress } from "@/features/projects/lib/project-utils";
 import { formatEnumLabel } from "@/shared/api/enums";
 import type { Project, ProjectTask } from "@/shared/api/types";
+import { ShareButton } from "@/shared/components/share-button";
 import { ROUTES } from "@/shared/constants/routes";
+import { shareLines, shareSection } from "@/shared/lib/share-text";
 import { cn } from "@/lib/utils";
 
 interface ProjectHeaderProps {
@@ -23,10 +25,28 @@ export function ProjectHeader({ project, tasks, onToggleFavorite }: ProjectHeade
 
   return (
     <div className="space-y-4 border-b border-border/60 pb-6">
-      <Button variant="ghost" size="sm" className="-ml-2 w-fit" render={<Link href={ROUTES.projects.root} />}>
-        <ArrowLeft className="size-4" />
-        Back to Projects
-      </Button>
+      <div className="flex items-center justify-between gap-4">
+        <Button variant="ghost" size="sm" className="-ml-2 w-fit" render={<Link href={ROUTES.projects.root} />}>
+          <ArrowLeft className="size-4" />
+          Back to Projects
+        </Button>
+        <ShareButton
+          size="sm"
+          content={{
+            title: project.title,
+            text: shareLines(
+              project.title,
+              project.description,
+              `Status: ${formatEnumLabel(project.status)}`,
+              project.dueDate && `Due: ${formatProjectDate(project.dueDate)}`,
+              shareSection(
+                "Tasks",
+                tasks.map((task) => `${task.status === "DONE" ? "[x]" : "[ ]"} ${task.title}`),
+              ),
+            ),
+          }}
+        />
+      </div>
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-3">
