@@ -119,7 +119,11 @@ export function GoalsView() {
                 }}
               />
             </div>
-            <BingoCard card={card} onToggle={toggle} />
+            <BingoCard
+              card={card}
+              onToggle={toggle}
+              onEmptyClick={() => document.getElementById("new-goals")?.focus()}
+            />
           </section>
 
           <section

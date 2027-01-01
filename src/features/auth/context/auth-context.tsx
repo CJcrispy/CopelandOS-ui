@@ -109,7 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         password: credentials.password,
       });
 
-      tokenStorage.setTokens(response.accessToken);
+      tokenStorage.setTokens(response);
       // An expired session skips logout, so the previous user's data may still be cached.
       queryClient.clear();
 
