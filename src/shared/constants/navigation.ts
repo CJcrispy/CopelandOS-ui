@@ -62,4 +62,5 @@ export const OWNER_NAV_ITEM = OWNER_NAV_ITEMS[0];
 
 export const TOKEN_STORAGE_KEY = "copelandos_access_token";
 export const REFRESH_TOKEN_STORAGE_KEY = "copelandos_refresh_token";
+export const TOKEN_EXPIRY_STORAGE_KEY = "copelandos_token_expiry";
 export const ACCENT_STORAGE_KEY = "copelandos_accent";
